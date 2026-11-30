@@ -1,4 +1,4 @@
-/* El móvil del hero: tu perfil de Instagram, interactivo */
+/* El móvil del hero: un escritorio Android donde cada app es un proyecto o una parte de ti */
 ;(function () {
   const D = window.PORTFOLIO
   const P = D.profile
@@ -11,561 +11,648 @@
   const tiltEl = $('#phone-tilt')
   const glare = $('#phone-glare')
   const panel = $('#hero-panel')
+  const reduced = PF.reduced()
 
-  const state = {
-    following: false,
-    followers: P.followers,
-    liked: {},
-    saved: {},
-    seen: false,
-    tab: 'grid',
-    post: null
+  // Ancho de un móvil real: las webs se pintan a este ancho y se escalan a la pantalla
+  const SITE_W = 390
+
+  /* =====================================================================
+     CATÁLOGO DE APPS
+     ===================================================================== */
+  const social = id => D.socials.find(s => s.id === id)
+
+  const projectApps = D.projects.map(p => ({
+    id: `p-${p.id}`,
+    kind: p.app && window.NativeApps?.[p.app] ? 'native' : p.url ? 'web' : 'project',
+    name: p.short || p.name,
+    sub: p.kind,
+    project: p,
+    icon: p.icon || null,
+    colors: p.colors,
+    light: true
+  }))
+
+  const systemApps = [
+    { id: 'about', kind: 'about', name: 'Sobre mí', sub: P.role, glyph: 'user', bg: '#F6B51E', fg: '#14161B', light: true },
+    { id: 'terminal', kind: 'terminal', name: 'Terminal', sub: 'Mi stack en la consola', glyph: 'terminal', bg: '#14161B', fg: '#F6B51E' },
+    { id: 'mail', kind: 'mail', name: 'Correo', sub: 'Escríbeme', glyph: 'mail', bg: '#E4572E', fg: '#FFFFFF', light: true },
+    social('github') && { id: 'github', kind: 'link', name: 'GitHub', sub: 'Mi código', glyph: 'github', bg: '#0D1117', fg: '#FFFFFF', href: social('github').href },
+    social('linkedin') && { id: 'linkedin', kind: 'link', name: 'LinkedIn', sub: 'Mi perfil profesional', glyph: 'linkedin', bg: '#0A66C2', fg: '#FFFFFF', href: social('linkedin').href },
+    social('x') && { id: 'x', kind: 'link', name: 'X', sub: 'Mis posts', glyph: 'x', bg: '#000000', fg: '#FFFFFF', href: social('x').href }
+  ].filter(Boolean)
+
+  const searchApp = { id: 'search', kind: 'search', name: 'Buscar', light: true }
+  const apps = [...projectApps, ...systemApps]
+  const appById = id => (id === 'search' ? searchApp : apps.find(a => a.id === id))
+
+  const gridApps = [...projectApps, systemApps.find(a => a.id === 'about')]
+  const dockApps = systemApps.filter(a => a.id !== 'about').slice(0, 4)
+
+  const host = url => {
+    try {
+      return new URL(url).hostname.replace(/^www\./, '')
+    } catch {
+      return url
+    }
   }
 
-  const projectById = id => D.projects.find(p => p.id === id)
-  const likesOf = p => p.likes + (state.liked[p.id] ? 1 : 0)
-
-  /* ---------- Historias: grupos a partir de los datos ---------- */
-  const darken = hex => {
-    const n = parseInt(hex.slice(1), 16)
-    const f = v => Math.max(0, Math.round(v * 0.55))
-    return `rgb(${f(n >> 16)}, ${f((n >> 8) & 255)}, ${f(n & 255)})`
+  const iconHTML = (a, cls = '') => {
+    if (a.icon && a.icon.glyph) {
+      return `<span class="app-icon ${cls}" style="--bg:${a.icon.bg};--fg:${a.icon.color}">${I[a.icon.glyph] || ''}</span>`
+    }
+    if (a.icon) {
+      const t = a.icon
+      const text = t.accent ? `<b style="color:${t.accent}">${esc(t.text[0])}</b>${esc(t.text.slice(1))}` : esc(t.text)
+      return `<span class="app-icon is-text ${cls}" style="--bg:${t.bg};--fg:${t.color}" data-len="${t.text.length}"><span>${text}</span></span>`
+    }
+    if (a.glyph) return `<span class="app-icon ${cls}" style="--bg:${a.bg};--fg:${a.fg}">${I[a.glyph]}</span>`
+    return `<span class="app-icon is-letter ${cls}" style="--c1:${a.colors[0]};--c2:${a.colors[1]}">${esc(a.project.name[0])}</span>`
   }
 
-  const groups = D.highlights.map(h => {
-    let slides = h.stories || []
-    if (h.auto === 'stack') {
-      slides = D.stack.map(l => ({
-        kicker: `${l.short} · Mi stack`,
-        title: l.name,
-        list: l.items.map(it => it.name),
-        colors: [l.color, darken(l.color)]
-      }))
-    }
-    if (h.auto === 'projects') {
-      slides = D.projects.map(p => ({
-        cover: p,
-        kicker: `${p.kind} · ${p.year}`,
-        title: p.name,
-        text: p.description,
-        cta: { label: 'Ver proyecto', project: p.id }
-      }))
-    }
-    return { ...h, slides }
-  })
+  const appButton = (a, label = true) =>
+    `<button class="an-app" type="button" data-app="${a.id}" aria-label="Abrir ${esc(a.name)}">
+       ${iconHTML(a)}${label ? `<span class="an-label">${esc(a.name)}</span>` : ''}
+     </button>`
 
-  /* ---------- Plantillas ---------- */
-  const gridHTML = () => {
-    if (state.tab === 'tagged') {
-      return `<div class="ig-empty"><span class="ig-empty-icon">${I.tagged}</span><b>Fotos y vídeos tuyos</b>Aquí aparecerían las colaboraciones. ¿Hacemos la primera?</div>`
-    }
-    return `<div class="ig-grid ${state.tab === 'reels' ? 'is-reels' : ''}">
-      ${D.projects
-        .map(
-          (p, i) => `<button class="ig-cell" type="button" data-post="${p.id}" style="--i:${i}" aria-label="Abrir publicación: ${esc(p.name)}">
-            ${PF.cover(p)}
-            ${state.tab === 'reels' ? `<span class="ig-cell-badge">${I.reels}</span>` : ''}
-            <span class="ig-cell-likes">${I.heartFill}<span>${PF.nf.format(likesOf(p))}</span></span>
-          </button>`
-        )
-        .join('')}
-    </div>`
-  }
+  /* =====================================================================
+     ESCRITORIO
+     ===================================================================== */
+  const [w1, w2, w3] = D.wallpaper || ['#F6B51E', '#E4572E', '#2E86AB']
+  const techNames = D.stack.flatMap(l => l.items.map(it => it.name))
 
-  const profileHTML = () => `
-    <div class="ig-top">
-      <span class="ig-user">${I.lock}<span>${esc(P.username)}</span>${I.chevronDown}</span>
-      <div class="ig-top-actions">
-        <button class="ig-icon-btn" type="button" data-go="#contacto" aria-label="Nuevo proyecto: ir a contacto">${I.plusSquare}</button>
-        <button class="ig-icon-btn" type="button" data-go="#stack" aria-label="Menú: ver mi stack">${I.menu}</button>
-      </div>
-    </div>
+  screen.style.setProperty('--w1', w1)
+  screen.style.setProperty('--w2', w2)
+  screen.style.setProperty('--w3', w3)
 
-    <div class="ig-head">
-      <button class="ig-avatar is-unseen" type="button" data-story="${groups[0]?.id || ''}" aria-label="Ver la historia de ${esc(P.name)}">
-        <span class="ring"></span>
-        ${PF.avatar()}
-      </button>
-      <ul class="ig-stats">
-        <li><b data-count="${D.projects.length}">0</b><span>posts</span></li>
-        <li><b class="js-followers" data-count="${P.followers}">0</b><span>seguidores</span></li>
-        <li><b data-count="${P.following}">0</b><span>seguidos</span></li>
-      </ul>
-    </div>
-
-    <div class="ig-bio">
-      <b class="ig-name">${esc(P.name)}</b>
-      <span class="ig-cat">${esc(P.role)}</span>
-      <p>${P.bio.map(esc).join('<br>')}</p>
-      <a class="ig-link" href="${esc(P.link.href)}" target="_blank" rel="noopener">${I.link}${esc(P.link.label)}</a>
-    </div>
-
-    <div class="ig-actions">
-      <button class="ig-btn ig-follow" type="button" aria-pressed="false"><span class="ig-follow-label">Seguir</span></button>
-      <button class="ig-btn" type="button" data-go="#contacto">Mensaje</button>
-      <button class="ig-btn ig-btn-sq" type="button" data-go="#proyectos" aria-label="Ver todos los proyectos">${I.userPlus}</button>
-    </div>
-
-    <div class="ig-highlights" role="list">
-      ${groups
-        .map(
-          g => `<button class="ig-hl" type="button" role="listitem" data-story="${g.id}" aria-label="Historia destacada: ${esc(g.label)}">
-            <span class="ig-hl-ring"><span class="ig-hl-in">${I[g.icon] || I.user}</span></span>
-            <span class="ig-hl-label">${esc(g.label)}</span>
-          </button>`
-        )
-        .join('')}
-    </div>
-
-    <div class="ig-tabs" role="tablist" aria-label="Contenido del perfil">
-      <button class="ig-tab" type="button" role="tab" data-tab="grid" aria-selected="true" aria-label="Publicaciones">${I.grid}</button>
-      <button class="ig-tab" type="button" role="tab" data-tab="reels" aria-selected="false" aria-label="Reels">${I.reels}</button>
-      <button class="ig-tab" type="button" role="tab" data-tab="tagged" aria-selected="false" aria-label="Etiquetadas">${I.tagged}</button>
-    </div>
-    <div class="ig-feed" role="tabpanel">${gridHTML()}</div>`
-
-  const postHTML = p => `
-    <div class="ig-top ig-post-top">
-      <button class="ig-icon-btn ig-back" type="button" aria-label="Volver al perfil">${I.arrowLeft}</button>
-      <span class="ig-post-title"><small>${esc(P.username)}</small><b>Publicaciones</b></span>
-    </div>
-    <article>
-      <header class="ig-card-head">
-        ${PF.avatar()}
-        <span><b>${esc(P.username)}</b><small>${esc(p.kind)}</small></span>
-        <button class="ig-icon-btn" type="button" aria-label="Más opciones" data-go="#proyectos">${I.more}</button>
-      </header>
-      <div class="ig-media" role="img" aria-label="Portada de ${esc(p.name)}. Doble toque para dar me gusta">
-        ${PF.cover(p)}
-        <span class="ig-burst">${I.heartFill}</span>
-      </div>
-      <div class="ig-post-actions">
-        <button class="ig-like ${state.liked[p.id] ? 'is-on' : ''}" type="button" aria-pressed="${!!state.liked[p.id]}" aria-label="Me gusta">${state.liked[p.id] ? I.heartFill : I.heart}</button>
-        <button type="button" data-go="#contacto" aria-label="Comentar: ir a contacto">${I.comment}</button>
-        <button class="ig-share" type="button" aria-label="Copiar enlace del proyecto">${I.send}</button>
-        <button class="ig-save" type="button" aria-pressed="${!!state.saved[p.id]}" aria-label="Guardar">${state.saved[p.id] ? I.bookmarkFill : I.bookmark}</button>
-      </div>
-      <p class="ig-likes"><b class="ig-like-count">${PF.nf.format(likesOf(p))}</b> Me gusta</p>
-      <p class="ig-caption"><b>${esc(P.username)}</b> ${esc(p.description)} <span class="ig-hashtags">${p.tags.map(t => '#' + esc(t.replace(/[^\wÀ-ÿ]/g, '').toLowerCase())).join(' ')}</span></p>
-      <button class="ig-post-cta" type="button" data-project="${p.id}">Ver proyecto completo ${I.arrowRight}</button>
-      <time class="ig-post-date">${esc(p.year)}</time>
-    </article>`
-
-  /* ---------- Montaje ---------- */
   screen.innerHTML = `
-    <div class="ig-status" aria-hidden="true"><span>9:41</span><span class="ig-status-icons">${I.signal}${I.wifi}${I.battery}</span></div>
-    <span class="ig-island" aria-hidden="true"></span>
-    <div class="ig-views">
-      <section class="ig-view ig-profile" aria-label="Perfil de Instagram de ${esc(P.name)}">${profileHTML()}</section>
-      <section class="ig-view ig-post" aria-label="Publicación" inert></section>
+    <div class="an-wall" aria-hidden="true"></div>
+    <div class="an-status" aria-hidden="true">
+      <span class="an-time"></span>
+      <span class="an-status-icons">${I.wifi}${I.signal}${I.battery}</span>
     </div>
-    <nav class="ig-tabbar" aria-label="Barra de la app">
-      <button type="button" data-home aria-label="Inicio del perfil">${I.home}</button>
-      <button type="button" data-go="#stack" aria-label="Explorar mi stack">${I.search}</button>
-      <button type="button" data-go="#contacto" aria-label="Nuevo proyecto: contactar">${I.plusSquare}</button>
-      <button type="button" data-tab="reels" aria-label="Reels">${I.reels}</button>
-      <button type="button" data-home aria-label="Perfil">${PF.avatar()}</button>
-    </nav>
-    <div class="ig-snack" role="status" aria-live="polite"></div>
-    <div class="ig-story" role="dialog" aria-label="Historias" hidden></div>`
+    <span class="an-punch" aria-hidden="true"></span>
 
-  const profileView = $('.ig-profile', screen)
-  const postView = $('.ig-post', screen)
-  const storyEl = $('.ig-story', screen)
-  const snackEl = $('.ig-snack', screen)
-
-  /* ---------- Snackbar dentro de la app ---------- */
-  let snackTimer
-  const snack = message => {
-    snackEl.textContent = message
-    snackEl.classList.add('is-on')
-    clearTimeout(snackTimer)
-    snackTimer = setTimeout(() => snackEl.classList.remove('is-on'), 2200)
-  }
-
-  /* ---------- Corazones flotantes ---------- */
-  const floatHearts = (fromEl, count = 7) => {
-    if (PF.reduced()) return
-    const s = screen.getBoundingClientRect()
-    const r = fromEl.getBoundingClientRect()
-    const x = r.left + r.width / 2 - s.left
-    const y = r.top + r.height / 2 - s.top
-    for (let k = 0; k < count; k++) {
-      const h = document.createElement('span')
-      h.className = 'ig-float'
-      h.innerHTML = I.heartFill
-      h.style.left = `${x + (Math.random() - 0.5) * r.width * 0.6}px`
-      h.style.top = `${y}px`
-      h.style.setProperty('--dx', `${(Math.random() - 0.5) * 90}px`)
-      h.style.setProperty('--s', (0.7 + Math.random() * 0.8).toFixed(2))
-      h.style.setProperty('--r', `${(Math.random() - 0.5) * 50}deg`)
-      h.style.animationDelay = `${k * 60}ms`
-      if (k % 3 === 1) h.style.color = '#F6B51E'
-      screen.appendChild(h)
-      h.addEventListener('animationend', () => h.remove())
-    }
-  }
-
-  /* ---------- Contadores ---------- */
-  const startCounters = () => {
-    $$('[data-count]', profileView).forEach((el, i) => {
-      setTimeout(() => PF.countUp(el, +el.dataset.count, 1300), i * 120)
-    })
-  }
-
-  const setFollowers = () => {
-    const el = $('.js-followers', profileView)
-    el.textContent = PF.nf.format(state.followers)
-    el.classList.remove('bump')
-    void el.offsetWidth
-    el.classList.add('bump')
-  }
-
-  /* ---------- Seguir ---------- */
-  const toggleFollow = btn => {
-    state.following = !state.following
-    state.followers += state.following ? 1 : -1
-    btn.classList.toggle('is-following', state.following)
-    btn.setAttribute('aria-pressed', String(state.following))
-    $('.ig-follow-label', btn).innerHTML = state.following ? `Siguiendo` : 'Seguir'
-    if (state.following) btn.insertAdjacentHTML('beforeend', I.chevronDown)
-    else $('svg', btn)?.remove()
-    setFollowers()
-    if (state.following) {
-      floatHearts(btn, 9)
-      snack(`Ahora sigues a ${P.username} ✨`)
-    } else {
-      snack(`Has dejado de seguir a ${P.username}`)
-    }
-  }
-
-  /* ---------- Pestañas ---------- */
-  const setTab = tab => {
-    state.tab = tab
-    $$('.ig-tab', profileView).forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === tab)))
-    $('.ig-feed', profileView).innerHTML = gridHTML()
-  }
-
-  /* ---------- Publicación ---------- */
-  let lastCell = null
-  const openPost = id => {
-    const p = projectById(id)
-    if (!p) return
-    state.post = id
-    postView.innerHTML = postHTML(p)
-    postView.scrollTop = 0
-    screen.classList.add('is-post')
-    postView.inert = false
-    profileView.inert = true
-    setTimeout(() => $('.ig-back', postView)?.focus({ preventScroll: true }), 50)
-  }
-
-  const closePost = () => {
-    if (!state.post) return
-    state.post = null
-    screen.classList.remove('is-post')
-    postView.inert = true
-    profileView.inert = false
-    $$('.ig-cell-likes span', profileView).forEach((span, i) => (span.textContent = PF.nf.format(likesOf(D.projects[i]))))
-    lastCell?.focus({ preventScroll: true })
-  }
-
-  const setLike = (p, on) => {
-    state.liked[p.id] = on
-    const btn = $('.ig-like', postView)
-    btn.classList.toggle('is-on', on)
-    btn.setAttribute('aria-pressed', String(on))
-    btn.innerHTML = on ? I.heartFill : I.heart
-    btn.classList.remove('pop')
-    void btn.offsetWidth
-    btn.classList.add('pop')
-    $('.ig-like-count', postView).textContent = PF.nf.format(likesOf(p))
-  }
-
-  const burst = () => {
-    const b = $('.ig-burst', postView)
-    b.classList.remove('is-on')
-    void b.offsetWidth
-    b.classList.add('is-on')
-  }
-
-  // Doble toque en la imagen = me gusta (como en la app)
-  let lastTap = 0
-  postView.addEventListener('pointerup', e => {
-    const media = e.target.closest('.ig-media')
-    if (!media) return
-    const now = performance.now()
-    if (now - lastTap < 320) {
-      const p = projectById(state.post)
-      burst()
-      if (!state.liked[p.id]) setLike(p, true)
-      lastTap = 0
-    } else {
-      lastTap = now
-    }
-  })
-
-  /* ---------- Historias ---------- */
-  const DURATION = 5000
-  const story = { group: null, index: 0, elapsed: 0, paused: false, raf: 0, last: 0, opener: null, liked: false }
-
-  const slideHTML = s => {
-    const colors = s.colors || ['#F6B51E', '#E4572E']
-    return `<div class="st-slide ${s.cover ? 'is-cover' : ''}" style="--s1:${colors[0]};--s2:${colors[1]}">
-      ${s.cover ? `<div class="st-cover">${PF.cover(s.cover)}</div>` : ''}
-      ${s.photo ? PF.avatar('st-photo') : ''}
-      <div class="st-body">
-        ${s.kicker ? `<span class="st-kicker">${esc(s.kicker)}</span>` : ''}
-        <h3 class="st-title">${esc(s.title)}</h3>
-        ${s.text ? `<p class="st-text">${esc(s.text)}</p>` : ''}
-        ${s.list ? `<ul class="st-list">${s.list.map((x, i) => `<li style="--i:${i}">${esc(x)}</li>`).join('')}</ul>` : ''}
-        ${s.cta ? `<button class="st-cta" type="button" data-href="${esc(s.cta.href || '')}" data-project="${esc(s.cta.project || '')}">${esc(s.cta.label)} ${I.arrowUpRight}</button>` : ''}
+    <div class="an-home" aria-label="Escritorio del móvil">
+      <div class="an-glance">
+        <span class="an-date"></span>
+        <span class="an-loc">${I.mapPin}${esc(P.city || P.location)}</span>
       </div>
-    </div>`
-  }
 
-  const renderStory = () => {
-    const g = story.group
-    storyEl.innerHTML = `
-      <div class="st-bars">${g.slides.map((_, i) => `<span class="st-bar ${i < story.index ? 'is-done' : ''}"><i></i></span>`).join('')}</div>
-      <div class="st-head">
-        ${PF.avatar()}
-        <span><b>${esc(P.username)}</b> <small>${esc(g.label)}</small> <small class="st-pause">· en pausa</small></span>
-        <button class="st-close" type="button" aria-label="Cerrar historias">${I.close}</button>
+      <button class="an-widget" type="button" data-app="about" aria-label="Abrir Sobre mí">
+        ${PF.avatar('an-widget-photo')}
+        <span class="an-widget-text">
+          <b>${esc(P.name)}</b>
+          <span>${esc(P.role)}</span>
+          <span class="an-widget-pill"><i class="live-dot" aria-hidden="true"></i>${esc(P.availability.split('·')[0].trim())}</span>
+        </span>
+      </button>
+
+      <div class="an-stack-widget" aria-label="Stack: ${esc(techNames.join(', '))}">
+        ${D.stack
+          .flatMap(l => l.items.map(it => `<span style="--c:${l.color};--t:${l.text}">${esc(it.name)}</span>`))
+          .join('')}
       </div>
-      <div class="st-stage">
-        ${slideHTML(g.slides[story.index])}
-        <button class="st-zone st-prev" type="button" aria-label="Historia anterior"></button>
-        <button class="st-zone st-next" type="button" aria-label="Historia siguiente"></button>
+
+      <div class="an-spacer"></div>
+      <div class="an-grid">${gridApps.map(a => appButton(a)).join('')}</div>
+      <div class="an-dock">${dockApps.map(a => appButton(a, false)).join('')}</div>
+      <button class="an-search" type="button" data-app="search">${I.search}<span>Buscar apps y proyectos</span></button>
+    </div>
+
+    <div class="an-windows"></div>
+
+    <div class="an-recents" hidden>
+      <p class="an-rec-title">Recientes</p>
+      <div class="an-rec-track"></div>
+      <button class="an-rec-clear" type="button">${I.trash}Borrar todo</button>
+    </div>
+
+    <div class="an-toast" role="status" aria-live="polite"></div>
+
+    <nav class="an-nav" aria-label="Navegación del móvil">
+      <button type="button" data-nav="back" aria-label="Atrás">${I.navBack}</button>
+      <button type="button" data-nav="home" aria-label="Inicio">${I.navHome}</button>
+      <button type="button" data-nav="recents" aria-label="Apps recientes">${I.navRecents}</button>
+    </nav>`
+
+  const home = $('.an-home', screen)
+  const windows = $('.an-windows', screen)
+  const recentsEl = $('.an-recents', screen)
+  const recTrack = $('.an-rec-track', screen)
+  const toastEl = $('.an-toast', screen)
+  $$('.an-app', home).forEach((b, i) => b.style.setProperty('--i', i))
+
+  // Reloj y fecha reales
+  const timeFmt = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' })
+  const dateFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
+  const tickClock = () => {
+    const now = new Date()
+    $('.an-time', screen).textContent = timeFmt.format(now)
+    const d = dateFmt.format(now)
+    $('.an-date', screen).textContent = d.charAt(0).toUpperCase() + d.slice(1)
+  }
+  tickClock()
+  setInterval(tickClock, 30000)
+
+  let toastTimer
+  const toast = msg => {
+    toastEl.textContent = msg
+    toastEl.classList.add('is-on')
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), 2000)
+  }
+
+  /* =====================================================================
+     APPS
+     ===================================================================== */
+  const appBar = (title, extra = '') =>
+    `<div class="app-bar">
+       <button class="app-bar-btn" type="button" data-nav="back" aria-label="Volver">${I.arrowLeft}</button>
+       <span class="app-bar-title">${esc(title)}</span>${extra}
+     </div>`
+
+  const render = {
+    // Una web en producción, vista como en el navegador del móvil
+    web: a => {
+      const p = a.project
+      const view = p.embed
+        ? `<iframe class="web-frame" src="${esc(p.url)}" title="${esc(p.name)}" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+        : p.screenshot
+          ? `<div class="web-shot">
+               ${p.screenshotHeader ? `<img class="web-shot-head" src="${esc(p.screenshotHeader)}" alt="">` : ''}
+               <img class="web-shot-page" src="${esc(p.screenshot)}" alt="Vista de ${esc(p.name)} en un móvil" decoding="async">
+             </div>`
+          : `<div class="web-empty">${iconHTML(a, 'is-big')}<b>${esc(p.name)}</b><span>${esc(host(p.url))}</span></div>`
+      return `
+        <div class="web-bar">
+          <button class="app-bar-btn" type="button" data-nav="home" aria-label="Cerrar">${I.close}</button>
+          <span class="web-url">${I.lock}<span>${esc(host(p.url))}</span></span>
+          <a class="app-bar-btn" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(p.name)} en una pestaña nueva">${I.external}</a>
+        </div>
+        <span class="web-progress" aria-hidden="true"></span>
+        <div class="web-view">${view}</div>
+        ${p.embed ? '' : `<a class="web-chip" href="${esc(p.url)}" target="_blank" rel="noopener">${I.globe}<span>Vista previa · <b>abrir la web real</b></span>${I.external}</a>`}`
+    },
+
+    // Ficha estilo tienda de apps
+    project: a => {
+      const p = a.project
+      return `${appBar('Detalles')}
+        <div class="app-scroll">
+          <div class="store-head">
+            ${iconHTML(a, 'is-big')}
+            <div class="store-meta">
+              <b>${esc(p.name)}</b>
+              <span>${esc(p.kind)} · ${esc(p.year)}</span>
+              ${p.example ? '<em class="store-badge">Proyecto de ejemplo</em>' : ''}
+            </div>
+          </div>
+          <div class="store-actions">
+            <button class="store-btn is-primary" type="button" data-project="${p.id}">Ver en el portfolio</button>
+            ${p.repo ? `<a class="store-btn" href="${esc(p.repo)}" target="_blank" rel="noopener">${I.github}Código</a>` : ''}
+            ${p.demo ? `<a class="store-btn" href="${esc(p.demo)}" target="_blank" rel="noopener">${I.external}Demo</a>` : ''}
+          </div>
+          <div class="store-shot">${PF.cover(p)}</div>
+          <h4 class="store-h">Sobre este proyecto</h4>
+          <p class="store-desc">${esc(p.description)}</p>
+          <div class="store-tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+        </div>`
+    },
+
+    // Ficha de contacto
+    about: () => `${appBar('Contacto')}
+      <div class="app-scroll about">
+        ${PF.avatar('about-photo')}
+        <b class="about-name">${esc(P.name)}</b>
+        <span class="about-role">${esc(P.role)}</span>
+        <span class="about-pill"><i class="live-dot" aria-hidden="true"></i>${esc(P.availability)}</span>
+        <div class="about-actions">
+          <button type="button" data-app="mail"><span>${I.mail}</span>Correo</button>
+          ${social('linkedin') ? `<button type="button" data-app="linkedin"><span>${I.linkedin}</span>LinkedIn</button>` : ''}
+          ${social('github') ? `<button type="button" data-app="github"><span>${I.github}</span>GitHub</button>` : ''}
+          <button type="button" data-go="#proyectos"><span>${I.rocket}</span>Proyectos</button>
+        </div>
+        <ul class="about-list">
+          <li>${I.mapPin}<span><small>Ubicación</small>${esc(P.city || P.location)}</span></li>
+          <li>${I.briefcase}<span><small>Busco</small>${esc(P.lookingFor)}</span></li>
+          <li>${I.code}<span><small>Stack</small>${esc(techNames.join(' · '))}</span></li>
+          <li>${I.mail}<span><small>Email</small>${esc(P.email)}</span></li>
+        </ul>
+        <button class="about-cta" type="button" data-go="#contacto">Contactar ${I.arrowRight}</button>
+      </div>`,
+
+    // Consola interactiva con tu stack
+    terminal: () => `
+      <div class="term-bar">
+        <button class="app-bar-btn" type="button" data-nav="back" aria-label="Cerrar terminal">${I.arrowLeft}</button>
+        <span>${esc(user)}@portfolio: ~</span>
       </div>
-      <div class="st-foot">
-        <button class="st-reply" type="button" data-go="#contacto">Enviar mensaje…</button>
-        <button class="st-like ${story.liked ? 'is-on' : ''}" type="button" aria-pressed="${story.liked}" aria-label="Me gusta la historia">${story.liked ? I.heartFill : I.heart}</button>
-        <button type="button" class="st-send" aria-label="Copiar mi email">${I.send}</button>
-      </div>`
-    story.bar = $$('.st-bar i', storyEl)[story.index]
+      <div class="term-out" aria-live="polite"></div>
+      <form class="term-in" autocomplete="off">
+        <span class="term-prompt">$</span>
+        <input type="text" aria-label="Escribe un comando" spellcheck="false" autocapitalize="off" placeholder="escribe help">
+      </form>
+      <div class="term-chips">${['help', 'stack', 'proyectos', 'contacto', 'clear'].map(c => `<button type="button" data-cmd="${c}">${c}</button>`).join('')}</div>`,
+
+    // Redactar un correo
+    mail: () => `
+      ${appBar('Redactar', `<button class="app-bar-btn mail-send" type="button" aria-label="Enviar">${I.send}</button>`)}
+      <form class="mail-form">
+        <label class="mrow"><span>De</span><input type="email" name="from" placeholder="tu@email.com" autocomplete="email"></label>
+        <label class="mrow"><span>Para</span><input type="text" value="${esc(P.email)}" readonly></label>
+        <label class="mrow"><span>Asunto</span><input type="text" name="subject" placeholder="Oferta de empleo"></label>
+        <textarea name="body" aria-label="Mensaje" placeholder="Hola ${esc(P.firstName)}, …"></textarea>
+      </form>`,
+
+    // Buscador de apps
+    // App reconstruida e interactiva (p. ej. el TFG): la pinta su propio módulo
+    native: () => '<div class="native-host"></div>',
+
+    search: () => `
+      <div class="search-top">
+        <button class="app-bar-btn" type="button" data-nav="back" aria-label="Volver">${I.arrowLeft}</button>
+        <input type="search" placeholder="Buscar apps y proyectos" aria-label="Buscar apps y proyectos">
+      </div>
+      <ul class="search-list">
+        ${apps
+          .map(
+            a => `<li data-q="${esc(`${a.name} ${a.sub || ''} ${a.project ? a.project.name + ' ' + a.project.tags.join(' ') : ''}`.toLowerCase())}">
+              <button type="button" data-app="${a.id}">${iconHTML(a)}<span><b>${esc(a.project ? a.project.name : a.name)}</b><small>${esc(a.sub || '')}</small></span>${I.chevronRight}</button>
+            </li>`
+          )
+          .join('')}
+      </ul>
+      <p class="search-empty" hidden>Sin resultados</p>`
   }
 
-  const tick = now => {
-    if (!story.paused && !document.hidden) story.elapsed += now - story.last
-    story.last = now
-    if (story.bar) story.bar.style.transform = `scaleX(${Math.min(1, story.elapsed / DURATION)})`
-    if (story.elapsed >= DURATION) {
-      nextSlide()
-    }
-    if (story.group) story.raf = requestAnimationFrame(tick)
-  }
+  const user = P.firstName.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-  const goSlide = i => {
-    story.index = i
-    story.elapsed = 0
-    story.liked = false
-    const focused = document.activeElement
-    const zone = focused && focused.classList.contains('st-zone') ? focused.className : null
-    renderStory()
-    if (zone) $(`.${zone.split(' ').join('.')}`, storyEl)?.focus({ preventScroll: true })
-  }
-
-  const nextSlide = () => {
-    const g = story.group
-    if (story.index < g.slides.length - 1) goSlide(story.index + 1)
-    else {
-      // Al acabar un grupo pasa al siguiente destacado, como en la app
-      const gi = groups.indexOf(g)
-      if (story.fromHighlights && gi < groups.length - 1) {
-        story.group = groups[gi + 1]
-        goSlide(0)
-      } else closeStory()
-    }
-  }
-
-  const prevSlide = () => {
-    if (story.index > 0) goSlide(story.index - 1)
-    else goSlide(0)
-  }
-
-  const openStory = (id, opener) => {
-    const g = groups.find(x => x.id === id)
-    if (!g || !g.slides.length) return
-    story.group = g
-    story.opener = opener
-    story.fromHighlights = opener?.classList.contains('ig-hl')
-    story.paused = false
-    storyEl.hidden = false
-    storyEl.classList.remove('is-closing', 'is-paused')
-    goSlide(0)
-    story.last = performance.now()
-    cancelAnimationFrame(story.raf)
-    story.raf = requestAnimationFrame(tick)
-    $('.st-close', storyEl).focus({ preventScroll: true })
-
-    if (id === groups[0].id && !state.seen) {
-      state.seen = true
-      const av = $('.ig-avatar', profileView)
-      av.classList.remove('is-unseen')
-      av.classList.add('is-seen')
-    }
-  }
-
-  const closeStory = () => {
-    if (!story.group) return
-    cancelAnimationFrame(story.raf)
-    story.group = null
-    if (PF.reduced()) {
-      storyEl.hidden = true
-    } else {
-      storyEl.classList.add('is-closing')
-      storyEl.addEventListener('animationend', () => (storyEl.hidden = true), { once: true })
-    }
-    story.opener?.focus({ preventScroll: true })
-  }
-
-  // Mantener pulsado = pausa; toque corto = anterior / siguiente
-  let holdTimer = 0
-  let held = false
-  const pause = on => {
-    story.paused = on
-    storyEl.classList.toggle('is-paused', on)
-  }
-  storyEl.addEventListener('pointerdown', e => {
-    if (!e.target.closest('.st-zone')) return
-    held = false
-    holdTimer = setTimeout(() => {
-      held = true
-      pause(true)
-    }, 200)
-  })
-  const release = () => {
-    clearTimeout(holdTimer)
-    if (held) setTimeout(() => pause(false), 0)
-  }
-  storyEl.addEventListener('pointerup', release)
-  storyEl.addEventListener('pointercancel', release)
-  storyEl.addEventListener('pointerleave', release)
-
-  storyEl.addEventListener('click', e => {
-    const t = e.target
-    if (t.closest('.st-close')) return closeStory()
-    if (t.closest('.st-zone')) {
-      if (held) {
-        held = false
-        return
+  /* ---------- Comportamiento de cada app al abrirse ---------- */
+  const setup = {
+    web: (a, el) => {
+      const p = a.project
+      const view = $('.web-view', el)
+      const frame = $('.web-frame', el)
+      if (frame) {
+        const fit = () => {
+          const s = view.clientWidth / SITE_W
+          frame.style.width = `${SITE_W}px`
+          frame.style.height = `${view.clientHeight / s}px`
+          frame.style.transform = `scale(${s})`
+        }
+        fit()
       }
-      return t.closest('.st-prev') ? prevSlide() : nextSlide()
+      const head = $('.web-shot-head', el)
+      if (head) {
+        const setHead = () => el.style.setProperty('--hh', `${head.offsetHeight}px`)
+        head.complete ? setHead() : head.addEventListener('load', setHead, { once: true })
+      }
+    },
+
+    terminal: (a, el) => {
+      const out = $('.term-out', el)
+      const input = $('input', el)
+      const prompt = `<span class="t-user">${esc(user)}@portfolio</span>:<span class="t-path">~</span>$ `
+
+      const commands = {
+        help: () => [
+          'Comandos disponibles:',
+          '  <b>whoami</b>     quién soy',
+          '  <b>stack</b>      mis tecnologías',
+          '  <b>proyectos</b>  lo que he construido',
+          '  <b>contacto</b>   cómo hablar conmigo',
+          '  <b>clear</b>      limpiar la pantalla'
+        ],
+        whoami: () => [`<b>${esc(P.name)}</b> — ${esc(P.role)}`, `📍 ${esc(P.location)}`],
+        stack: () => D.stack.map(l => `<span class="t-line" style="--c:${l.color}">[${esc(l.short)} ${esc(l.name)}]</span> ${l.items.map(it => esc(it.name)).join(' · ')}`),
+        proyectos: () =>
+          D.projects.map(p => `<span class="t-ok">▸</span> <b>${esc(p.name)}</b> <span class="t-dim">${esc(p.url ? host(p.url) : p.kind)}${p.example ? ' (ejemplo)' : ''}</span>`),
+        contacto: () => [`✉  ${esc(P.email)}`, ...D.socials.map(s => `↗  ${esc(s.label)}: ${esc(s.href.replace(/^https?:\/\//, ''))}`), `<span class="t-ok">✔</span> ${esc(P.availability)}`],
+        status: () => [`<span class="t-ok">✔</span> ${esc(P.lookingFor)}`],
+        'sudo contratar': () => {
+          setTimeout(() => {
+            closeApp()
+            PF.go('#contacto')
+          }, 1200)
+          return ['<span class="t-ok">✔ Excelente decisión.</span> Abriendo contacto…']
+        }
+      }
+
+      const print = lines => {
+        lines.forEach(l => out.insertAdjacentHTML('beforeend', `<div>${l}</div>`))
+        out.scrollTop = out.scrollHeight
+      }
+
+      const run = raw => {
+        const cmd = raw.trim().toLowerCase()
+        out.insertAdjacentHTML('beforeend', `<div>${prompt}${esc(raw)}</div>`)
+        if (!cmd) return
+        if (cmd === 'clear') {
+          out.innerHTML = ''
+          return
+        }
+        const fn = commands[cmd]
+        print(fn ? fn() : [`<span class="t-err">comando no encontrado: ${esc(cmd)}</span> · prueba <b>help</b>`])
+      }
+
+      // Escribe los primeros comandos letra a letra
+      const intro = ['whoami', 'stack', 'status']
+      let alive = true
+      el.addEventListener('app:close', () => (alive = false))
+      const typeCmd = async cmd => {
+        const line = document.createElement('div')
+        line.innerHTML = prompt
+        const typed = document.createElement('span')
+        line.appendChild(typed)
+        out.appendChild(line)
+        for (const ch of cmd) {
+          if (!alive) return
+          typed.textContent += ch
+          if (!reduced) await new Promise(r => setTimeout(r, 55))
+        }
+        if (!reduced) await new Promise(r => setTimeout(r, 200))
+        print(commands[cmd]())
+      }
+      ;(async () => {
+        if (!reduced) await new Promise(r => setTimeout(r, 450))
+        for (const c of intro) {
+          if (!alive) return
+          await typeCmd(c)
+        }
+        if (alive) print(['', 'Escribe <b>help</b> o toca un comando 👇'])
+      })()
+
+      $('.term-in', el).addEventListener('submit', e => {
+        e.preventDefault()
+        run(input.value)
+        input.value = ''
+      })
+      $('.term-chips', el).addEventListener('click', e => {
+        const b = e.target.closest('[data-cmd]')
+        if (b) run(b.dataset.cmd)
+      })
+    },
+
+    mail: (a, el) => {
+      const form = $('.mail-form', el)
+      $('.mail-send', el).addEventListener('click', () => {
+        const data = new FormData(form)
+        const body = `${data.get('body') || ''}${data.get('from') ? `\n\n— ${data.get('from')}` : ''}`
+        if (!String(data.get('body') || '').trim()) {
+          toast('Escribe un mensaje antes de enviar')
+          $('textarea', form).focus()
+          return
+        }
+        window.location.href = `mailto:${P.email}?subject=${encodeURIComponent(data.get('subject') || 'Contacto desde tu portfolio')}&body=${encodeURIComponent(body)}`
+        toast('Abriendo tu correo…')
+      })
+    },
+
+    search: (a, el) => {
+      const input = $('input', el)
+      const items = $$('li', el)
+      const empty = $('.search-empty', el)
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase()
+        let n = 0
+        items.forEach(li => {
+          const show = !q || li.dataset.q.includes(q)
+          li.hidden = !show
+          if (show) n++
+        })
+        empty.hidden = n > 0
+      })
+      setTimeout(() => input.focus({ preventScroll: true }), 350)
     }
-    const cta = t.closest('.st-cta')
-    if (cta) {
-      closeStory()
-      if (cta.dataset.project) setTimeout(() => PF.highlightProject(cta.dataset.project), 150)
-      else if (cta.dataset.href) PF.go(cta.dataset.href)
+  }
+
+  /* =====================================================================
+     VENTANAS: abrir desde el icono, cerrar hacia él, recientes
+     ===================================================================== */
+  let current = null
+  let recents = []
+
+  const iconRectFor = id => {
+    const btn = $(`.an-home [data-app="${id}"] .app-icon`, screen) || $(`.an-home [data-app="${id}"]`, screen)
+    return btn ? btn.getBoundingClientRect() : null
+  }
+
+  const morph = r => {
+    const s = screen.getBoundingClientRect()
+    const tx = r.left + r.width / 2 - (s.left + s.width / 2)
+    const ty = r.top + r.height / 2 - (s.top + s.height / 2)
+    return `translate(${tx}px, ${ty}px) scale(${r.width / s.width}, ${r.height / s.height})`
+  }
+
+  const syncChrome = () => {
+    const open = !!current
+    screen.classList.toggle('has-app', open)
+    screen.classList.toggle('is-light', open && (current.light ?? !!current.app.light))
+    home.inert = open || !recentsEl.hidden
+  }
+
+  function openApp(id, opts = {}) {
+    const a = appById(id)
+    if (!a) return
+    if (a.kind === 'link') {
+      toast(`Abriendo ${a.name}…`)
+      window.open(a.href, '_blank', 'noopener')
       return
     }
-    const like = t.closest('.st-like')
-    if (like) {
-      story.liked = !story.liked
-      like.classList.toggle('is-on', story.liked)
-      like.setAttribute('aria-pressed', String(story.liked))
-      like.innerHTML = story.liked ? I.heartFill : I.heart
-      if (story.liked) floatHearts(like, 5)
+
+    hideRecents()
+    if (current) dropWindow(current)
+
+    const el = document.createElement('section')
+    el.className = `an-win an-win-${a.kind}`
+    el.setAttribute('role', 'dialog')
+    el.setAttribute('aria-label', a.project ? a.project.name : a.name)
+    el.innerHTML = render[a.kind](a)
+    windows.appendChild(el)
+
+    current = { app: a, el }
+    if (id !== 'search') recents = [id, ...recents.filter(x => x !== id)].slice(0, 6)
+    syncChrome()
+
+    const r = opts.instant ? null : iconRectFor(id)
+    if (!reduced && r && el.animate) {
+      el.animate(
+        [
+          { transform: morph(r), borderRadius: '40%', opacity: 0.4 },
+          { transform: 'none', borderRadius: '0', opacity: 1 }
+        ],
+        { duration: 420, easing: 'cubic-bezier(.2, .9, .25, 1)' }
+      )
+    } else if (!reduced && el.animate) {
+      el.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' })
+    }
+
+    if (a.kind === 'native') {
+      const win = current
+      window.NativeApps[a.project.app].mount($('.native-host', el), {
+        project: a.project,
+        toast,
+        // La app decide el color de la barra de estado (tema claro u oscuro)
+        setLight: (light, bg) => {
+          win.light = light
+          el.style.background = bg
+          if (current === win) syncChrome()
+        },
+        // El botón Atrás de Android navega primero dentro de la app
+        registerBack: fn => (win.back = fn)
+      })
+    }
+    setup[a.kind]?.(a, el)
+    if (a.kind !== 'search' && a.kind !== 'terminal') {
+      setTimeout(() => $('button, a, input', el)?.focus({ preventScroll: true }), 60)
+    } else if (a.kind === 'terminal') {
+      setTimeout(() => $('.term-in input', el)?.focus({ preventScroll: true }), 60)
+    }
+  }
+
+  function dropWindow(win) {
+    win.el.dispatchEvent(new Event('app:close'))
+    win.el.remove()
+  }
+
+  function closeApp() {
+    if (!current) return
+    const win = current
+    current = null
+    syncChrome()
+    win.el.dispatchEvent(new Event('app:close'))
+    win.el.inert = true
+    const r = iconRectFor(win.app.id)
+    if (!reduced && r && win.el.animate) {
+      win.el
+        .animate(
+          [
+            { transform: 'none', borderRadius: '0', opacity: 1 },
+            { transform: morph(r), borderRadius: '40%', opacity: 0 }
+          ],
+          { duration: 340, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }
+        )
+        .finished.then(() => win.el.remove())
+    } else {
+      win.el.remove()
+    }
+    $(`.an-home [data-app="${win.app.id}"]`, screen)?.focus({ preventScroll: true })
+  }
+
+  const previewFor = a => {
+    if (a.kind === 'web' && a.project.screenshot) return `<img src="${esc(a.project.screenshot)}" alt="">`
+    if (a.kind === 'native' && a.project.image) return `<img src="${esc(a.project.image)}" alt="">`
+    if (a.project) return PF.cover(a.project)
+    return `<span class="an-rec-blank" style="--bg:${a.bg}">${I[a.glyph] || ''}</span>`
+  }
+
+  function showRecents() {
+    recTrack.innerHTML = recents.length
+      ? recents
+          .map(appById)
+          .filter(Boolean)
+          .map(
+            a => `<div class="an-rec-card">
+              <button class="an-rec-open" type="button" data-app="${a.id}" data-instant aria-label="Volver a ${esc(a.name)}">
+                <span class="an-rec-head">${iconHTML(a)}${esc(a.name)}</span>
+                <span class="an-rec-body">${previewFor(a)}</span>
+              </button>
+              <button class="an-rec-x" type="button" data-remove="${a.id}" aria-label="Cerrar ${esc(a.name)}">${I.close}</button>
+            </div>`
+          )
+          .join('')
+      : '<p class="an-rec-empty">No hay apps recientes</p>'
+    $('.an-rec-clear', recentsEl).hidden = !recents.length
+    recentsEl.hidden = false
+    if (current) current.el.inert = true
+    syncChrome()
+    ;($('.an-rec-open', recentsEl) || $('.an-rec-clear', recentsEl))?.focus({ preventScroll: true })
+  }
+
+  function hideRecents() {
+    if (recentsEl.hidden) return
+    recentsEl.hidden = true
+    if (current) current.el.inert = false
+    syncChrome()
+  }
+
+  const goHome = () => {
+    hideRecents()
+    closeApp()
+  }
+
+  const back = () => {
+    if (!recentsEl.hidden) return hideRecents()
+    if (current && current.back && current.back()) return
+    if (current) return closeApp()
+    toast('Ya estás en el escritorio')
+  }
+
+  /* ---------- Clics dentro del móvil ---------- */
+  screen.addEventListener('click', e => {
+    const t = e.target
+
+    const nav = t.closest('[data-nav]')
+    if (nav) {
+      const action = nav.dataset.nav
+      if (action === 'back') back()
+      if (action === 'home') goHome()
+      if (action === 'recents') (recentsEl.hidden ? showRecents : hideRecents)()
       return
     }
-    if (t.closest('.st-send')) {
-      PF.copy(P.email).then(ok => ok && snack('Email copiado 📬'))
-      return
+
+    const remove = t.closest('[data-remove]')
+    if (remove) {
+      recents = recents.filter(x => x !== remove.dataset.remove)
+      if (current && current.app.id === remove.dataset.remove) {
+        dropWindow(current)
+        current = null
+      }
+      return showRecents()
     }
+
+    if (t.closest('.an-rec-clear')) {
+      recents = []
+      if (current) {
+        dropWindow(current)
+        current = null
+      }
+      hideRecents()
+      return toast('Apps recientes borradas')
+    }
+
+    if (t === recentsEl || t.classList.contains('an-rec-track')) return hideRecents()
+
+    const appBtn = t.closest('[data-app]')
+    if (appBtn) return openApp(appBtn.dataset.app, { instant: appBtn.hasAttribute('data-instant') })
+
+    const proj = t.closest('[data-project]')
+    if (proj) {
+      const id = proj.dataset.project
+      closeApp()
+      return PF.highlightProject(id)
+    }
+
     const go = t.closest('[data-go]')
     if (go) {
-      closeStory()
+      closeApp()
       PF.go(go.dataset.go)
     }
   })
 
   document.addEventListener('keydown', e => {
-    if (story.group) {
-      if (e.key === 'Escape') closeStory()
-      if (e.key === 'ArrowRight') nextSlide()
-      if (e.key === 'ArrowLeft') prevSlide()
-      return
+    if (e.key !== 'Escape' || !screen.contains(document.activeElement)) return
+    if (current || !recentsEl.hidden) {
+      e.preventDefault()
+      back()
     }
-    if (state.post && e.key === 'Escape' && screen.contains(document.activeElement)) closePost()
   })
 
-  /* ---------- Clics dentro de la app ---------- */
-  screen.addEventListener('click', e => {
-    const t = e.target
-    if (storyEl.contains(t)) return
-
-    const storyBtn = t.closest('[data-story]')
-    if (storyBtn) return openStory(storyBtn.dataset.story, storyBtn)
-
-    if (t.closest('.ig-follow')) return toggleFollow(t.closest('.ig-follow'))
-
-    const tab = t.closest('[data-tab]')
-    if (tab) {
-      closePost()
-      profileView.scrollTo({ top: Math.min(profileView.scrollTop, 300), behavior: 'smooth' })
-      return setTab(tab.dataset.tab)
-    }
-
-    const cell = t.closest('[data-post]')
-    if (cell) {
-      lastCell = cell
-      return openPost(cell.dataset.post)
-    }
-
-    if (t.closest('.ig-back')) return closePost()
-
-    if (t.closest('[data-home]')) {
-      closePost()
-      if (state.tab !== 'grid') setTab('grid')
-      profileView.scrollTo({ top: 0, behavior: PF.reduced() ? 'auto' : 'smooth' })
-      return
-    }
-
-    const like = t.closest('.ig-like')
-    if (like) {
-      const p = projectById(state.post)
-      const on = !state.liked[p.id]
-      setLike(p, on)
-      if (on) floatHearts(like, 5)
-      return
-    }
-
-    const save = t.closest('.ig-save')
-    if (save) {
-      const on = !state.saved[state.post]
-      state.saved[state.post] = on
-      save.setAttribute('aria-pressed', String(on))
-      save.innerHTML = on ? I.bookmarkFill : I.bookmark
-      save.classList.remove('pop')
-      void save.offsetWidth
-      save.classList.add('pop')
-      snack(on ? 'Guardado en tu colección' : 'Eliminado de guardados')
-      return
-    }
-
-    if (t.closest('.ig-share')) {
-      const p = projectById(state.post)
-      const url = p.demo && p.demo !== '#' ? new URL(p.demo, location.href).href : `${location.href.split('#')[0]}#project-${p.id}`
-      PF.copy(url).then(ok => ok && snack('Enlace copiado'))
-      return
-    }
-
-    const cta = t.closest('.ig-post-cta')
-    if (cta) {
-      const id = cta.dataset.project
-      closePost()
-      PF.highlightProject(id)
-      return
-    }
-
-    const go = t.closest('[data-go]')
-    if (go) PF.go(go.dataset.go)
-  })
-
-  /* ---------- Inclinación 3D siguiendo el ratón ---------- */
-  if (!PF.reduced() && PF.fine()) {
-    const target = { rx: 0, ry: 0, gx: 30, gy: 15, go: 0 }
+  /* =====================================================================
+     INCLINACIÓN 3D SIGUIENDO EL RATÓN
+     ===================================================================== */
+  if (!reduced && PF.fine()) {
+    const target = { rx: 0, ry: 0, gx: 30, gy: 15 }
     const now = { rx: 0, ry: 0, gx: 30, gy: 15 }
     let raf = 0
 
@@ -590,7 +677,7 @@
       const dx = PF.clamp((e.clientX - (r.left + r.width / 2)) / (window.innerWidth / 2), -1, 1)
       const dy = PF.clamp((e.clientY - (r.top + r.height / 2)) / (window.innerHeight / 2), -1, 1)
       // Sobre el propio móvil la inclinación se suaviza para poder usarlo con comodidad
-      const over = spot.contains(e.target) ? 0.45 : 1
+      const over = spot.contains(e.target) ? 0.35 : 1
       target.rx = -dy * 9 * over
       target.ry = dx * 12 * over
       target.gx = 50 + dx * 45
@@ -606,12 +693,12 @@
     })
   }
 
-  /* ---------- Arranque: contadores cuando el móvil se ve ---------- */
-  const startDelay = (PF.start() + 0.6) * 1000
-  const io = new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) return
-    io.disconnect()
-    setTimeout(startCounters, startDelay)
-  })
-  io.observe(screen)
+  // Abre una app desde fuera del móvil (p. ej. el botón «Probar la app» de Proyectos)
+  PF.openApp = id => {
+    spot.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' })
+    setTimeout(() => openApp(`p-${id}`), reduced ? 0 : 650)
+  }
+
+  // Las apps aparecen una tras otra cuando el móvil ya está en su sitio
+  screen.style.setProperty('--apps-delay', `${PF.start() + 0.5}s`)
 })()

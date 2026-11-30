@@ -46,6 +46,11 @@
   $('#hero-tech').setAttribute('aria-label', `Tecnologías principales: ${tech.map(t => t.name).join(', ')}`)
   $('#hero-tech').setAttribute('role', 'img')
 
+  // Primera cifra: años de experiencia si los has indicado; si no, cuántas tecnologías usas
+  const techCount = D.stack.reduce((n, l) => n + l.items.length, 0)
+  $('#hero-proof-a').textContent = D.profile.years || techCount
+  $('#hero-proof-a-label').textContent = D.profile.years ? 'años programando' : 'tecnologías principales'
+
   /* =====================================================================
      MAPA DE PAPEL — la misma ciudad del prompt, con calles de código
      ===================================================================== */

@@ -1,6 +1,6 @@
 /* =====================================================================
    ✏️  EDITA AQUÍ TUS DATOS
-   Todo el portfolio (hero, móvil-Instagram, stack, proyectos y contacto)
+   Todo el portfolio (hero, móvil Android, stack, proyectos y contacto)
    se genera a partir de este objeto. No hace falta tocar el HTML.
    ===================================================================== */
 window.PORTFOLIO = {
@@ -8,157 +8,125 @@ window.PORTFOLIO = {
     name: 'Jesús Conde Barba',
     firstName: 'Jesús',
     initials: 'JC',
-    username: 'jesuscondebarba@gmail.com',
-    role: 'Desarrollador Full Stack',
-    location: 'Cádiz · Remoto',
+    role: 'Desarrollador de software',
+    location: 'Cádiz · Presencial o remoto',
+    city: 'Cádiz',
     // Tu foto de perfil: guarda tu imagen en /assets y cambia la ruta (p. ej. 'assets/profile.jpg')
     photo: 'assets/profile.svg',
     tagline: 'Portfolio de desarrollo',
     lede:
-      'Desarrollador full stack que disfruta convirtiendo ideas en productos web rápidos, accesibles y bien construidos. Me muevo con soltura entre la interfaz y el servidor.',
-    // Bio del perfil de Instagram (una línea por elemento)
-    bio: ['💻 Full Stack · JavaScript / TypeScript', '⚡ Construyo productos web de principio a fin', '📍 Cádiz · disponible en remoto'],
-    link: { label: 'github.com/alexcodes', href: 'https://github.com/' },
+      'Desarrollador de software en Cádiz. Trabajo con Java, Kotlin y Python, construyo APIs con Spring Boot y FastAPI y llevo proyectos hasta producción. Busco mi próximo puesto, presencial o en remoto.',
     email: 'jesuscondebarba@gmail.com',
-    followers: 1284,
-    following: 318,
-    years: '4+',
-    availability: 'Disponible para nuevos proyectos'
+    // Opcional: años de experiencia (p. ej. '3+'). Si lo dejas vacío, el hero muestra cuántas tecnologías usas
+    years: '',
+    availability: 'Buscando empleo · presencial o en remoto',
+    // Lo que se ve en el widget "Busco" del móvil y en la app "Sobre mí"
+    lookingFor: 'Busco trabajo presencial en Cádiz o en remoto.'
   },
 
   // Segunda línea del titular (en color). Mantenlas cortas: 16 caracteres como máximo
-  phrases: ['Construyo webs.', 'Diseño APIs.', 'Lanzo productos.', 'Automatizo todo.'],
+  phrases: ['Construyo APIs.', 'Desarrollo apps.', 'Lanzo productos.', 'Automatizo todo.'],
 
-  // El ticker "LIVE": en qué estás trabajando ahora mismo
-  ticker: ['una API de pagos', 'este portfolio', 'un dashboard en vivo', 'una app de reservas'],
+  // El ticker "LIVE" del hero
+  tickerPrefix: 'Ahora mismo',
+  tickerPrefixShort: 'Ahora',
+  ticker: ['buscando empleo', 'abierto a remoto', 'disponible en Cádiz', 'con EVA en producción'],
 
   // Frases rotatorias del titular de contacto
-  contactPhrases: ['algo juntos?', 'tu próxima web?', 'esa gran idea?'],
+  contactPhrases: ['algo juntos?', 'tu próximo proyecto?', 'en tu equipo?'],
 
   // Etiquetas escritas sobre el mapa del hero (x / y en fracción del ancho / alto). Clic = ir a la sección
   mapLabels: [
-    { name: 'Frontend', target: '#stack', x: 0.56, y: 0.15 },
-    { name: 'Backend', target: '#stack', x: 0.93, y: 0.22 },
-    { name: 'Open Source', target: '#proyectos', x: 0.95, y: 0.62 },
+    { name: 'JVM', target: '#stack', x: 0.57, y: 0.15 },
+    { name: 'Python', target: '#stack', x: 0.93, y: 0.22 },
+    { name: 'En producción', target: '#proyectos', x: 0.94, y: 0.62 },
     { name: 'Proyectos', target: '#proyectos', x: 0.57, y: 0.86 },
-    { name: 'Contacto', target: '#contacto', x: 0.86, y: 0.95 }
+    { name: 'Cádiz', target: '#contacto', x: 0.86, y: 0.95 }
   ],
 
   // Nombres de las "avenidas" del mapa
   roads: ['Main St', 'Merge Ave', 'Deploy Rd', 'Async Ave', 'Commit St', 'Refactor Ln', 'Release Blvd'],
 
   /* Stack como mapa de metro: cada línea es un área y cada estación una tecnología.
-     years = años usándola · level = 0–100 · hero: true = aparece en el hero · abbr = 1–2 letras */
+     hero: true = aparece en el hero · abbr = 1–2 letras
+     Opcional por tecnología: years (años usándola) y level (0–100) para mostrar tu experiencia */
   stack: [
     {
-      id: 'front', short: 'L1', name: 'Frontend', color: '#F6B51E', text: '#14161B',
+      id: 'jvm', short: 'L1', name: 'JVM', color: '#F6B51E', text: '#14161B',
       items: [
-        { name: 'HTML', abbr: 'H', years: 5, level: 95 },
-        { name: 'CSS', abbr: 'C', years: 5, level: 92 },
-        { name: 'JavaScript', abbr: 'JS', years: 5, level: 92, hero: true },
-        { name: 'TypeScript', abbr: 'TS', years: 3, level: 85, hero: true },
-        { name: 'React', abbr: 'Re', years: 3, level: 86, hero: true },
-        { name: 'Astro', abbr: 'As', years: 1, level: 70 }
+        { name: 'Java', abbr: 'Ja', hero: true },
+        { name: 'Kotlin', abbr: 'Kt', hero: true },
+        { name: 'Spring Boot', abbr: 'SB', hero: true }
       ]
     },
     {
-      id: 'back', short: 'L2', name: 'Backend', color: '#E4572E', text: '#FFFFFF',
+      id: 'python', short: 'L2', name: 'Python', color: '#2E86AB', text: '#FFFFFF',
       items: [
-        { name: 'Node.js', abbr: 'No', years: 4, level: 88, hero: true },
-        { name: 'Express', abbr: 'Ex', years: 4, level: 84 },
-        { name: 'Python', abbr: 'Py', years: 2, level: 70 },
-        { name: 'REST', abbr: 'RE', years: 4, level: 88 },
-        { name: 'GraphQL', abbr: 'GQ', years: 2, level: 68 }
-      ]
-    },
-    {
-      id: 'data', short: 'L3', name: 'Datos', color: '#2E86AB', text: '#FFFFFF',
-      items: [
-        { name: 'PostgreSQL', abbr: 'Pg', years: 3, level: 80, hero: true },
-        { name: 'MongoDB', abbr: 'Mo', years: 3, level: 74 },
-        { name: 'Redis', abbr: 'Rd', years: 2, level: 62 },
-        { name: 'Prisma', abbr: 'Pr', years: 2, level: 76 }
-      ]
-    },
-    {
-      id: 'tools', short: 'L4', name: 'Herramientas', color: '#3BA55C', text: '#FFFFFF',
-      items: [
-        { name: 'Git', abbr: 'Gi', years: 5, level: 90 },
-        { name: 'Docker', abbr: 'Dk', years: 2, level: 72 },
-        { name: 'Linux', abbr: 'Lx', years: 4, level: 78 },
-        { name: 'Vercel', abbr: 'Ve', years: 3, level: 82 },
-        { name: 'Figma', abbr: 'Fi', years: 3, level: 74 }
+        { name: 'Python', abbr: 'Py', hero: true },
+        { name: 'FastAPI', abbr: 'FA', hero: true }
       ]
     }
   ],
 
-  /* Proyectos: aparecen como posts en el Instagram del móvil y en la sección Proyectos.
-     image = ruta opcional a una captura (si no hay, se genera una portada con colors) */
+  /* Proyectos: cada uno es una app en el escritorio Android del móvil y una fila en Proyectos.
+     url        → web en producción (la app se abre como un navegador dentro del móvil)
+     embed      → true para cargar la web en vivo dentro del móvil (tu servidor debe permitirlo, ver README)
+     screenshot → captura vertical de la web (se usa mientras embed sea false)
+     icon       → { text, bg, color, accent } icono de la app (si falta, se genera con colors)
+     example    → true = proyecto de ejemplo: se marca como tal. Sustitúyelos por los tuyos */
   projects: [
     {
-      id: 'pulse', name: 'Pulse', kind: 'Web App', year: '2026', likes: 214,
-      description: 'Dashboard analítico en tiempo real con WebSockets, gráficos fluidos y alertas configurables para equipos de producto.',
-      tags: ['TypeScript', 'React', 'Node.js', 'PostgreSQL'],
-      colors: ['#F6B51E', '#F28C28'], image: '', demo: '#', repo: '#'
+      // Mi TFG: en el móvil se abre como la app real, interactiva (js/tfg-app.js)
+      id: 'tfg', name: 'Acompáñame', short: 'Acompáñame', kind: 'App Android · TFG', year: '2026',
+      description: 'Mi Trabajo de Fin de Grado: app Android que acompaña a pacientes en su terapia. Reserva de sesiones con su psicólogo, chat, notas personales, tareas terapéuticas y resúmenes de las notas generados con IA.',
+      // Añade aquí las tecnologías que usaste (p. ej. 'Kotlin') para que aparezcan en filtros y en el stack
+      tags: ['Android', 'IA'],
+      colors: ['#3E5EAB', '#6988DA'],
+      icon: { glyph: 'heartHand', bg: 'linear-gradient(135deg, #3E5EAB, #8DACFF)', color: '#FFFFFF' },
+      app: 'acompaname',
+      image: 'assets/tfg/app-mobile.jpg',
+      screens: ['assets/tfg/app-mobile.jpg', 'assets/tfg/citas.jpg', 'assets/tfg/ia.jpg', 'assets/tfg/perfil-psicologo.jpg'],
+      demo: '', repo: ''
     },
     {
-      id: 'mesa', name: 'Mesa', kind: 'SaaS', year: '2025', likes: 168,
-      description: 'Sistema de reservas para restaurantes con pagos online, recordatorios automáticos y panel para el personal.',
-      tags: ['React', 'Express', 'MongoDB'],
-      colors: ['#E4572E', '#9E2A2B'], image: '', demo: '#', repo: '#'
+      id: 'eva', name: 'Educación Virtual Activa', short: 'EVA', kind: 'Web en producción', year: '2025',
+      description: 'Web de una agencia de marketing, diseño y formación online con proyectos integrales para la inserción laboral.',
+      tags: ['En producción'],
+      colors: ['#F28705', '#33197D'],
+      icon: { text: 'EVA', bg: '#FFFFFF', color: '#33197D', accent: '#F28705' },
+      url: 'https://educacionvirtualactiva.com',
+      embed: false,
+      screenshot: 'assets/apps/eva-mobile.jpg',
+      screenshotHeader: 'assets/apps/eva-header.jpg',
+      demo: 'https://educacionvirtualactiva.com', repo: ''
     },
     {
-      id: 'snip', name: 'Snip', kind: 'API', year: '2025', likes: 97,
-      description: 'Acortador de URLs con analíticas por enlace, códigos QR y una API pública documentada.',
-      tags: ['Node.js', 'Redis', 'REST'],
-      colors: ['#2E86AB', '#14161B'], image: '', demo: '#', repo: '#'
+      id: 'tasks', name: 'Tareas API', short: 'Tareas', kind: 'API REST', year: '2025', example: true,
+      description: 'Proyecto de ejemplo: API REST de gestión de tareas con autenticación JWT, documentación OpenAPI y tests.',
+      tags: ['Java', 'Spring Boot'],
+      colors: ['#F6B51E', '#B86E00'], demo: '', repo: ''
     },
     {
-      id: 'atlas', name: 'Atlas CLI', kind: 'Open Source', year: '2024', likes: 312,
-      description: 'Herramienta de línea de comandos que genera, configura y despliega proyectos web en segundos.',
-      tags: ['TypeScript', 'Node.js', 'Docker'],
-      colors: ['#14161B', '#3A3D45'], image: '', demo: '#', repo: '#'
+      id: 'notes', name: 'Notas Android', short: 'Notas', kind: 'App Android', year: '2024', example: true,
+      description: 'Proyecto de ejemplo: app de notas para Android escrita en Kotlin, con sincronización contra una API propia.',
+      tags: ['Kotlin'],
+      colors: ['#3BA55C', '#1E5631'], demo: '', repo: ''
     },
     {
-      id: 'lumen', name: 'Lumen', kind: 'Web corporativa', year: '2024', likes: 141,
-      description: 'Landing y CMS headless para una marca de iluminación. 100 en Lighthouse y animaciones a 60 fps.',
-      tags: ['Astro', 'CSS', 'JavaScript'],
-      colors: ['#F6B51E', '#B86E00'], image: '', demo: '#', repo: '#'
-    },
-    {
-      id: 'chirp', name: 'Chirp Bot', kind: 'Automatización', year: '2023', likes: 88,
-      description: 'Bot de Discord que resume conversaciones largas y convierte mensajes en tareas para el equipo.',
-      tags: ['Python', 'PostgreSQL', 'Docker'],
-      colors: ['#3BA55C', '#1E5631'], image: '', demo: '#', repo: '#'
+      id: 'stats', name: 'Data Stats', short: 'Stats', kind: 'Microservicio', year: '2024', example: true,
+      description: 'Proyecto de ejemplo: microservicio en FastAPI que procesa datos y expone estadísticas para un panel interno.',
+      tags: ['Python', 'FastAPI'],
+      colors: ['#2E86AB', '#14161B'], demo: '', repo: ''
     }
   ],
 
   // Redes de contacto. id disponibles: github, linkedin, x, mail
   socials: [
-    { id: 'github', label: 'GitHub', href: 'https://github.com/' },
-    { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/' },
-    { id: 'x', label: 'X / Twitter', href: 'https://x.com/' }
+    { id: 'github', label: 'GitHub', href: 'https://github.com/jesuscb123' },
+    // ⚠️ Cambia por la URL de tu perfil de LinkedIn
+    { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/' }
   ],
 
-  /* Historias destacadas del perfil de Instagram.
-     auto: 'stack' | 'projects' las genera solas a partir de los datos de arriba.
-     photo: true muestra tu foto de perfil en la historia. */
-  highlights: [
-    {
-      id: 'about', label: 'Sobre mí', icon: 'user',
-      stories: [
-        { photo: true, kicker: 'Hola 👋', title: 'Soy Alex', text: 'Desarrollador full stack en Madrid. Llevo más de 4 años construyendo productos para la web.', colors: ['#F6B51E', '#E4572E'] },
-        { kicker: 'Lo que me mueve', title: 'Código limpio, productos útiles', text: 'Me gusta entender el problema antes de escribir una línea, y dejar el código mejor de lo que lo encontré.', colors: ['#2E86AB', '#14161B'] },
-        { kicker: 'Fuera del código', title: 'Café, montaña y vinilos', text: 'Cuando no estoy programando, probablemente esté subiendo un monte o buscando discos antiguos.', colors: ['#3BA55C', '#1E5631'] }
-      ]
-    },
-    { id: 'stack', label: 'Stack', icon: 'terminal', auto: 'stack' },
-    { id: 'work', label: 'Proyectos', icon: 'rocket', auto: 'projects' },
-    {
-      id: 'contact', label: 'Contacto', icon: 'mail',
-      stories: [
-        { kicker: '¿Hablamos?', title: 'Abierto a nuevos proyectos', text: 'Freelance, colaboración o un puesto en un buen equipo. Respondo en menos de 24 h.', colors: ['#14161B', '#3A3D45'], cta: { label: 'Escríbeme', href: '#contacto' } }
-      ]
-    }
-  ]
+  // Fondo de pantalla del móvil (tres colores que se mezclan)
+  wallpaper: ['#F6B51E', '#E4572E', '#2E86AB']
 }

@@ -7,7 +7,8 @@
   const PF = window.PF
 
   /* ---------- Textos y iconos enlazados a los datos ---------- */
-  const binds = { ...P, years: P.years }
+  const binds = { ...P, tickerPrefix: D.tickerPrefix, tickerPrefixShort: D.tickerPrefixShort }
+  const yearsText = y => `${y} ${y === 1 ? 'año' : 'años'}`
   $$('[data-bind]').forEach(el => {
     const value = binds[el.dataset.bind]
     if (value !== undefined) el.textContent = value
@@ -123,7 +124,7 @@
         <div class="ml-head"><span class="legend-badge" style="--c:${l.color};--t:${l.text}">${esc(l.short)}</span>${esc(l.name)}</div>
         <ol class="ml-stops">${l.items
           .map(
-            it => `<li><span class="ml-name">${esc(it.name)}</span><span class="ml-years">${it.years} ${it.years === 1 ? 'año' : 'años'}</span><span class="ml-bar"><i style="--w:${it.level}%"></i></span></li>`
+            it => `<li><span class="ml-name">${esc(it.name)}</span><span class="ml-years">${it.years ? yearsText(it.years) : ''}</span>${it.level ? `<span class="ml-bar"><i style="--w:${it.level}%"></i></span>` : ''}</li>`
           )
           .join('')}</ol>
       </div>`
@@ -172,7 +173,7 @@
       stations += `<g class="m-line" data-line="${l.id}" style="--c:${l.color}">`
       l.items.forEach((it, k) => {
         const x = sx + k * step
-        const label = `${it.name}, ${l.name}: ${it.years} ${it.years === 1 ? 'año' : 'años'}, nivel ${it.level} de 100`
+        const label = [`${it.name}, línea ${l.name}`, it.years && yearsText(it.years), it.level && `nivel ${it.level} de 100`].filter(Boolean).join(', ')
         stations += `<g class="m-st" tabindex="0" role="button" aria-label="${esc(label)}" data-line="${l.id}" data-k="${k}" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})">
             <g class="m-st-in" style="--d:${(delay + 0.5 + k * 0.08).toFixed(2)}s">
               <circle class="m-ring" r="15"/>
@@ -215,9 +216,9 @@
     tip.innerHTML = `
       <span class="tip-line"><i></i>${esc(l.short)} · ${esc(l.name)}</span>
       <b class="tip-name">${esc(it.name)}</b>
-      <span class="tip-meta"><span>${it.years} ${it.years === 1 ? 'año' : 'años'} usándolo</span><span>${it.level}/100</span></span>
-      <span class="tip-bar"><i style="width:${it.level}%"></i></span>
-      <span class="tip-used">${used.length ? `Usado en <b>${used.map(esc).join(', ')}</b>` : 'En proyectos personales y de aprendizaje'}</span>`
+      ${it.years || it.level ? `<span class="tip-meta"><span>${it.years ? `${yearsText(it.years)} usándolo` : ''}</span><span>${it.level ? `${it.level}/100` : ''}</span></span>` : ''}
+      ${it.level ? `<span class="tip-bar"><i style="width:${it.level}%"></i></span>` : ''}
+      <span class="tip-used">${used.length ? `Usado en <b>${used.map(esc).join(', ')}</b>` : `Parada ${+st.dataset.k + 1} de ${l.items.length} en la línea ${esc(l.name)}`}</span>`
     tip.hidden = false
 
     const tw = 230
@@ -308,11 +309,12 @@
           <p class="prow-desc">${esc(p.description)}</p>
         </div>
         <div class="prow-meta">
-          <span class="prow-kind">${esc(p.kind)} · ${esc(p.year)}</span>
+          <span class="prow-kind">${esc(p.kind)} · ${esc(p.year)}${p.example ? ' <em class="prow-example">Ejemplo</em>' : ''}</span>
           <ul class="prow-tags" aria-label="Tecnologías">${p.tags.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
         </div>
         <div class="prow-links">
-          ${p.demo ? `<a class="plink plink-main" href="${esc(p.demo)}" target="_blank" rel="noopener">Ver demo ${I.arrowUpRight}<span class="sr-only"> de ${esc(p.name)}</span></a>` : ''}
+          ${p.app ? `<button class="plink plink-main" type="button" data-try="${p.id}">Probar la app ${I.arrowUpRight}</button>` : ''}
+          ${p.demo ? `<a class="plink plink-main" href="${esc(p.demo)}" target="_blank" rel="noopener">${p.url ? 'Ver web' : 'Ver demo'} ${I.arrowUpRight}<span class="sr-only"> de ${esc(p.name)}</span></a>` : ''}
           ${p.repo ? `<a class="plink" href="${esc(p.repo)}" target="_blank" rel="noopener">${I.github} Código<span class="sr-only"> de ${esc(p.name)}</span></a>` : ''}
         </div>
       </li>`
@@ -320,6 +322,11 @@
     .join('')
 
   $('#hero-project-count').textContent = D.projects.length
+
+  plist.addEventListener('click', e => {
+    const btn = e.target.closest('[data-try]')
+    if (btn) PF.openApp?.(btn.dataset.try)
+  })
 
   filters.addEventListener('click', e => {
     const chip = e.target.closest('.chip')

@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/hero.css">
   <link rel="stylesheet" href="css/sections.css">
+  <link rel="stylesheet" href="css/tfg-app.css">
 
   <script>
     // Antes de pintar: activa JS y decide si hay splash (solo escritorio y sin reduced motion)
@@ -101,7 +102,7 @@
             <p class="ticker rise" style="--d:0s">
               <span class="ticker-tag"><span class="live-dot" aria-hidden="true"></span>LIVE</span>
               <span class="ticker-text">
-                <span class="hide-sm">Ahora mismo construyendo</span><span class="show-sm">Construyendo</span>
+                <span class="hide-sm" data-bind="tickerPrefix"></span><span class="show-sm" data-bind="tickerPrefixShort"></span>
                 <span class="ticker-slot" id="ticker-slot"></span>
               </span>
             </p>
@@ -134,8 +135,8 @@
             <div class="hero-proof rise" style="--d:.56s">
               <span class="tech-stack" id="hero-tech"></span>
               <span class="proof-item">
-                <b data-bind="years"></b>
-                <span>años programando</span>
+                <b id="hero-proof-a"></b>
+                <span id="hero-proof-a-label"></span>
               </span>
               <span class="proof-sep" aria-hidden="true"></span>
               <span class="proof-item">
@@ -159,7 +160,7 @@
                 </div>
               </div>
             </div>
-            <p class="phone-hint" aria-hidden="true"><span data-icon="heart"></span> Toca, dale like y mira mis historias</p>
+            <p class="phone-hint" aria-hidden="true"><span data-icon="hand"></span> Toca las apps: son mis proyectos</p>
           </div>
         </div>
       </div>
@@ -171,7 +172,7 @@
         <header class="section-head reveal">
           <p class="eyebrow"><span class="eyebrow-num">02</span>Stack</p>
           <h2 class="section-title" id="stack-title">Mi red de <em>tecnologías</em></h2>
-          <p class="section-lede">Cada línea es un área en la que trabajo y cada parada, una herramienta que uso. Pasa por encima de una estación para ver cuánto la uso y en qué proyectos.</p>
+          <p class="section-lede">Cada línea es un ecosistema en el que trabajo y cada parada, una tecnología que uso. Pasa por encima de una estación para ver sus detalles.</p>
         </header>
 
         <div class="metro reveal" id="metro">
@@ -194,7 +195,7 @@
         <header class="section-head reveal">
           <p class="eyebrow"><span class="eyebrow-num">03</span>Proyectos</p>
           <h2 class="section-title" id="projects-title">Cosas que he <em>construido</em></h2>
-          <p class="section-lede">Una selección de proyectos personales y profesionales. Filtra por tecnología o abre cualquiera para ver el código.</p>
+          <p class="section-lede">Proyectos personales y profesionales, algunos ya en producción. También puedes abrirlos como apps en el móvil de arriba.</p>
         </header>
 
         <div class="filters reveal" id="filters" role="group" aria-label="Filtrar proyectos por tecnología"></div>
@@ -214,7 +215,7 @@
               <span class="sr-only" id="contact-phrase-sr"></span>
               <span class="contact-accent" aria-hidden="true"><span class="phrase" id="contact-phrase"></span></span>
             </h2>
-            <p class="contact-lede">Cuéntame tu idea, tu proyecto o simplemente salúdame. Leo todos los mensajes y suelo responder en menos de 24 horas.</p>
+            <p class="contact-lede">Estoy buscando trabajo, presencial en Cádiz o en remoto. Si tienes una oferta, un proyecto o simplemente quieres saludar, escríbeme.</p>
 
             <div class="mail-row">
               <a class="mail-big" id="mail-link" href="#"><span data-bind="email"></span></a>
@@ -265,6 +266,7 @@
   <script defer src="js/icons.js"></script>
   <script defer src="js/utils.js"></script>
   <script defer src="js/sections.js"></script>
+  <script defer src="js/tfg-app.js"></script>
   <script defer src="js/phone.js"></script>
   <script defer src="js/hero.js"></script>
 </body>
