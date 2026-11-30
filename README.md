@@ -7,7 +7,7 @@ Landing page personal hecha solo con HTML, CSS y JavaScript vanilla. Abre `index
 Todo el texto sale de [`js/data.js`](js/data.js): perfil, frases del hero, stack, proyectos, redes y fondo del móvil.
 
 - **Foto de perfil:** guarda tu imagen en `assets/` y cambia `photo` en `profile`.
-- **Proyectos:** cada proyecto es una app en el escritorio Android del móvil y una fila en la sección Proyectos. Los que tienen `example: true` son de ejemplo y aparecen marcados como tales; sustitúyelos por los tuyos.
+- **Proyectos:** cada proyecto es una app en el escritorio Android del móvil y una fila en la sección Proyectos. Para añadir uno, copia un bloque de `projects` y cambia sus datos.
 - **TFG (Acompáñame):** se abre en el móvil como una app interactiva reconstruida en [`js/tfg-app.js`](js/tfg-app.js) y [`css/tfg-app.css`](css/tfg-app.css), con las capturas reales en `assets/tfg/`. Sus datos (citas, notas, chat…) son de demostración y se reinician al recargar la página.
 - **Experiencia (opcional):** añade `years` y `level` a cada tecnología del stack, o `years` en `profile`, si quieres mostrarlos.
 

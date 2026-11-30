@@ -73,7 +73,7 @@ window.PORTFOLIO = {
      embed      → true para cargar la web en vivo dentro del móvil (tu servidor debe permitirlo, ver README)
      screenshot → captura vertical de la web (se usa mientras embed sea false)
      icon       → { text, bg, color, accent } icono de la app (si falta, se genera con colors)
-     example    → true = proyecto de ejemplo: se marca como tal. Sustitúyelos por los tuyos */
+     Para añadir un proyecto nuevo, copia uno de estos bloques y cambia sus datos */
   projects: [
     {
       // Mi TFG: en el móvil se abre como la app real, interactiva (js/tfg-app.js)
@@ -99,24 +99,6 @@ window.PORTFOLIO = {
       screenshot: 'assets/apps/eva-mobile.jpg',
       screenshotHeader: 'assets/apps/eva-header.jpg',
       demo: 'https://educacionvirtualactiva.com', repo: ''
-    },
-    {
-      id: 'tasks', name: 'Tareas API', short: 'Tareas', kind: 'API REST', year: '2025', example: true,
-      description: 'Proyecto de ejemplo: API REST de gestión de tareas con autenticación JWT, documentación OpenAPI y tests.',
-      tags: ['Java', 'Spring Boot'],
-      colors: ['#F6B51E', '#B86E00'], demo: '', repo: ''
-    },
-    {
-      id: 'notes', name: 'Notas Android', short: 'Notas', kind: 'App Android', year: '2024', example: true,
-      description: 'Proyecto de ejemplo: app de notas para Android escrita en Kotlin, con sincronización contra una API propia.',
-      tags: ['Kotlin'],
-      colors: ['#3BA55C', '#1E5631'], demo: '', repo: ''
-    },
-    {
-      id: 'stats', name: 'Data Stats', short: 'Stats', kind: 'Microservicio', year: '2024', example: true,
-      description: 'Proyecto de ejemplo: microservicio en FastAPI que procesa datos y expone estadísticas para un panel interno.',
-      tags: ['Python', 'FastAPI'],
-      colors: ['#2E86AB', '#14161B'], demo: '', repo: ''
     }
   ],
 
