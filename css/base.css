@@ -18,10 +18,11 @@
   --accent: #F6B51E;
   --accent-soft: #FDEFC8;
 
-  /* El mapa de papel del hero */
-  --paper-block: #EFE8DC;
-  --paper-water: #DCE5E9;
-  --paper-park: #E1E6D3;
+  /* Suelos de las salas de la oficina del hero */
+  --floor-ideas: #FAEDCB;
+  --floor-prod: #DCE5E9;
+  --floor-test: #E1E6D3;
+  --floor-proj: #EFE8DC;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;

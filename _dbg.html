@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio — Desarrollador Full Stack</title>
+  <meta name="description" content="Portfolio personal: quién soy, mi stack, mis proyectos y cómo contactarme.">
+  <meta name="theme-color" content="#F4F0E8">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/hero.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <link rel="stylesheet" href="css/tfg-app.css">
+
+  <script>
+    // Antes de pintar: activa JS y decide si hay splash (solo escritorio y sin reduced motion)
+    ;(function () {
+      var root = document.documentElement
+      root.classList.add('js'); Object.defineProperty(document,'hidden',{get:function(){return false}}); window.requestAnimationFrame=function(cb){return setTimeout(function(){cb(performance.now())},16)};window.cancelAnimationFrame=clearTimeout;window.onerror=function(m,s,l){document.title='ERR '+m+' @'+l}
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      var small = window.matchMedia('(max-width: 767px)').matches
+      
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    })()
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <!-- Splash: se encoge hasta la pantalla del móvil y se convierte en la app -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <div class="splash-content" id="splash-content">
+      <span class="splash-mark"><span data-bind="initials"></span></span>
+      <span class="splash-name" data-bind="name"></span>
+      <span class="splash-tagline" data-bind="tagline"></span>
+      <span class="splash-load"><i></i></span>
+    </div>
+  </div>
+
+  <!-- Navegación -->
+  <header class="nav" id="nav" data-scrolled="false">
+    <div class="nav-shell">
+      <nav class="nav-bar" aria-label="Principal">
+        <a href="#inicio" class="brand" aria-label="Inicio">
+          <span class="brand-mark" data-bind="initials"></span>
+          <span class="brand-name" data-bind="name"></span>
+        </a>
+
+        <ul class="nav-links" id="nav-links">
+          <li class="nav-pill" aria-hidden="true"></li>
+          <li><a href="#inicio" data-section="inicio">Inicio</a></li>
+          <li><a href="#stack" data-section="stack">Stack</a></li>
+          <li><a href="#proyectos" data-section="proyectos">Proyectos</a></li>
+          <li><a href="#contacto" data-section="contacto">Contacto</a></li>
+        </ul>
+
+        <div class="nav-end">
+          <a href="#contacto" class="cta cta-sm nav-cta">
+            <span class="cta-fill" aria-hidden="true"></span>
+            <span class="cta-labels"><span class="cta-label cta-rest">Hablemos</span><span class="cta-label cta-hover" aria-hidden="true">Escríbeme</span></span>
+            <span class="cta-tile" aria-hidden="true" data-icon="arrowUpRight"></span>
+          </a>
+          <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menú">
+            <span></span><span></span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <div class="nav-menu" id="nav-menu" hidden>
+      <ul>
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="#stack">Stack</a></li>
+        <li><a href="#proyectos">Proyectos</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="hero-panel" id="hero-panel">
+        <!-- El plano de la oficina: salas con muñequitos trabajando -->
+        <div class="map" id="map" aria-hidden="true">
+          <div class="map-plan" id="map-plan"></div>
+          <div class="map-people" id="map-people"></div>
+          <div class="map-labels" id="map-labels"></div>
+        </div>
+        <div class="map-fade" aria-hidden="true"></div>
+        <div class="map-cursor" id="map-cursor" aria-hidden="true">
+          <span class="map-cursor-ring"></span>
+          <span class="map-cursor-tag">Ir a <b></b></span>
+        </div>
+
+        <div class="hero-inner container">
+          <div class="hero-copy" id="hero-copy">
+            <p class="ticker rise" style="--d:0s">
+              <span class="ticker-tag"><span class="live-dot" aria-hidden="true"></span>LIVE</span>
+              <span class="ticker-text">
+                <span class="hide-sm" data-bind="tickerPrefix"></span><span class="show-sm" data-bind="tickerPrefixShort"></span>
+                <span class="ticker-slot" id="ticker-slot"></span>
+              </span>
+            </p>
+
+            <h1 class="hero-title" id="hero-title">
+              <span class="line"><span class="line-in" style="--d:.08s">Hola, soy <span data-bind="firstName"></span>.</span></span>
+              <span class="sr-only" id="hero-phrase-sr"></span>
+              <span class="line line-accent" aria-hidden="true"><span class="line-in" style="--d:.2s"><span class="phrase" id="hero-phrase"></span></span></span>
+            </h1>
+
+            <p class="lede rise" style="--d:.3s" data-bind="lede"></p>
+
+            <div class="hero-ctas rise" style="--d:.42s">
+              <a href="#proyectos" class="cta">
+                <span class="cta-fill" aria-hidden="true"></span>
+                <span class="cta-labels"><span class="cta-label cta-rest">Ver proyectos</span><span class="cta-label cta-hover" aria-hidden="true">Vamos allá</span></span>
+                <span class="cta-tile" aria-hidden="true" data-icon="arrowUpRight"></span>
+              </a>
+              <a href="#contacto" class="ghost">
+                <span data-icon="mail"></span>
+                Contactar
+              </a>
+            </div>
+
+            <p class="hero-role rise" style="--d:.48s">
+              <span data-icon="mapPin"></span>
+              <span data-bind="role"></span><span class="dot-sep" aria-hidden="true">·</span><span data-bind="location"></span>
+            </p>
+
+            <div class="hero-proof rise" style="--d:.56s">
+              <span class="tech-stack" id="hero-tech"></span>
+              <span class="proof-item">
+                <b id="hero-proof-a"></b>
+                <span id="hero-proof-a-label"></span>
+              </span>
+              <span class="proof-sep" aria-hidden="true"></span>
+              <span class="proof-item">
+                <b id="hero-project-count"></b>
+                <span>proyectos publicados</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- El móvil: tu perfil de Instagram -->
+          <div class="phone-spot" id="phone-spot">
+            <span class="phone-glow" aria-hidden="true"></span>
+            <div class="phone-tilt" id="phone-tilt">
+              <div class="phone-drop">
+                <div class="phone">
+                  <span class="phone-btn phone-btn-a" aria-hidden="true"></span>
+                  <span class="phone-btn phone-btn-b" aria-hidden="true"></span>
+                  <span class="phone-btn phone-btn-c" aria-hidden="true"></span>
+                  <div class="screen" id="phone-screen"></div>
+                  <span class="phone-glare" id="phone-glare" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+            <p class="phone-hint" aria-hidden="true"><span data-icon="hand"></span> Toca las apps: son mis proyectos</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STACK ============ -->
+    <section class="section stack" id="stack" aria-labelledby="stack-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span class="eyebrow-num">02</span>Stack</p>
+          <h2 class="section-title" id="stack-title">Mi red de <em>tecnologías</em></h2>
+          <p class="section-lede">Cada línea es un ecosistema en el que trabajo y cada parada, una tecnología que uso. Pasa por encima de una estación para ver sus detalles.</p>
+        </header>
+
+        <div class="metro reveal" id="metro">
+          <div class="metro-top">
+            <div class="metro-legend" id="metro-legend" role="group" aria-label="Filtrar líneas"></div>
+            <span class="metro-stamp">Plano de la red · <span id="metro-year"></span></span>
+          </div>
+          <div class="metro-board" id="metro-board">
+            <div class="metro-map" id="metro-map"></div>
+            <div class="metro-tip" id="metro-tip" role="tooltip" hidden></div>
+            <div class="metro-list" id="metro-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROYECTOS ============ -->
+    <section class="section projects" id="proyectos" aria-labelledby="projects-title">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span class="eyebrow-num">03</span>Proyectos</p>
+          <h2 class="section-title" id="projects-title">Cosas que he <em>construido</em></h2>
+          <p class="section-lede">Proyectos personales y profesionales, algunos ya en producción. También puedes abrirlos como apps en el móvil de arriba.</p>
+        </header>
+
+        <div class="filters reveal" id="filters" role="group" aria-label="Filtrar proyectos por tecnología"></div>
+        <ol class="plist" id="plist"></ol>
+        <p class="plist-empty" id="plist-empty" hidden>No hay proyectos con esa tecnología… todavía.</p>
+      </div>
+    </section>
+
+    <!-- ============ CONTACTO ============ -->
+    <section class="contact" id="contacto" aria-labelledby="contact-title">
+      <div class="contact-panel">
+        <div class="container contact-grid">
+          <div class="contact-copy reveal">
+            <p class="eyebrow eyebrow-dark"><span class="eyebrow-num">04</span>Contacto</p>
+            <h2 class="contact-title" id="contact-title">
+              ¿Construimos<br>
+              <span class="sr-only" id="contact-phrase-sr"></span>
+              <span class="contact-accent" aria-hidden="true"><span class="phrase" id="contact-phrase"></span></span>
+            </h2>
+            <p class="contact-lede">Estoy buscando trabajo, presencial en Cádiz o en remoto. Si tienes una oferta, un proyecto o simplemente quieres saludar, escríbeme.</p>
+
+            <div class="mail-row">
+              <a class="mail-big" id="mail-link" href="#"><span data-bind="email"></span></a>
+              <button class="copy-btn" id="copy-mail" type="button">
+                <span data-icon="copy"></span><span class="copy-label">Copiar</span>
+              </button>
+            </div>
+
+            <ul class="socials" id="socials"></ul>
+
+            <p class="status"><span class="live-dot" aria-hidden="true"></span><span data-bind="availability"></span></p>
+          </div>
+
+          <form class="contact-form reveal" id="contact-form" novalidate>
+            <div class="field">
+              <label for="f-name">Nombre</label>
+              <input id="f-name" name="name" type="text" autocomplete="name" placeholder="¿Cómo te llamas?" required>
+            </div>
+            <div class="field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" placeholder="tu@email.com" required>
+            </div>
+            <div class="field">
+              <label for="f-msg">Mensaje</label>
+              <textarea id="f-msg" name="message" rows="5" placeholder="Hola, tengo una idea…" required></textarea>
+            </div>
+            <p class="form-error" id="form-error" role="alert" hidden></p>
+            <button class="cta cta-accent" type="submit">
+              <span class="cta-fill" aria-hidden="true"></span>
+              <span class="cta-labels"><span class="cta-label cta-rest">Enviar mensaje</span><span class="cta-label cta-hover" aria-hidden="true">Abrir correo</span></span>
+              <span class="cta-tile" aria-hidden="true" data-icon="send"></span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <footer class="footer container">
+        <p>© <span id="year"></span> <span data-bind="name"></span>. Hecho a mano con HTML, CSS y JavaScript.</p>
+        <a href="#inicio" class="to-top">Volver arriba <span data-icon="arrowUp"></span></a>
+      </footer>
+    </section>
+  </main>
+
+  <div class="preview" id="preview" aria-hidden="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/icons.js"></script>
+  <script defer src="js/utils.js"></script>
+  <script defer src="js/sections.js"></script>
+  <script defer src="js/tfg-app.js"></script>
+  <script defer src="js/phone.js"></script>
+  <script defer src="js/hero.js"></script>
+<script>setTimeout(function(){   var p=document.getElementById("hero-panel").getBoundingClientRect();   var r=document.createRange(), right=0;   document.querySelectorAll(".hero-title .line-in, .lede, .hero-proof").forEach(function(el){r.selectNodeContents(el);right=Math.max(right,r.getBoundingClientRect().right)});   var floor=document.querySelector('#map-plan rect[style*="floor-ideas"]');   document.title="TEXT "+Math.round(right-p.left)+" ROOM "+Math.round(+floor.getAttribute("x"))+" PHRASE "+document.getElementById("hero-phrase").textContent; },12000) </script></body>
+</html>

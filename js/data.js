@@ -35,17 +35,25 @@ window.PORTFOLIO = {
   // Frases rotatorias del titular de contacto
   contactPhrases: ['algo juntos?', 'tu próximo proyecto?', 'en tu equipo?'],
 
-  // Etiquetas escritas sobre el mapa del hero (x / y en fracción del ancho / alto). Clic = ir a la sección
-  mapLabels: [
-    { name: 'JVM', target: '#stack', x: 0.57, y: 0.15 },
-    { name: 'Python', target: '#stack', x: 0.93, y: 0.22 },
-    { name: 'En producción', target: '#proyectos', x: 0.94, y: 0.62 },
-    { name: 'Proyectos', target: '#proyectos', x: 0.57, y: 0.86 },
-    { name: 'Cádiz', target: '#contacto', x: 0.86, y: 0.95 }
+  /* Oficina del fondo del hero: cada sala tiene muñequitos trabajando.
+     id     → qué sala es (ideas, prod, test, proj): decide su sitio y sus muebles
+     name   → nombre escrito en el plano. Clic sobre él = ir a `target`
+     pops   → bocadillos que van diciendo los muñecos de esa sala
+     En producción hay además una tienda con cola de clientes (solo en escritorio):
+     give → lo que dice el dependiente al entregar el móvil · waiting → quejas de la cola ·
+     thanks → lo que dice el cliente al irse con su móvil */
+  office: [
+    { id: 'ideas', name: 'Ideas', target: '#contacto', pops: ['¿y si…?', 'idea ✦', 'boceto', 'brainstorm', 'MVP'] },
+    { id: 'proj', name: 'Proyectos', target: '#proyectos', pops: ['PR #42', 'merge ✓', 'sprint 7', 'git push', '→ DONE'] },
+    { id: 'test', name: 'Test', target: '#stack', pops: ['✓ 128 passed', '✗ 1 failed', 'assert ✓', 'coverage 92%', 'CI verde'] },
+    {
+      id: 'prod', name: 'En producción', target: '#proyectos',
+      pops: ['deploy ✓', '200 OK', 'v1.4.2', 'uptime 99.9%', 'logs limpios'],
+      give: ['¡aquí tienes!', 'v1.4.2 ✓', 'recién desplegada', '¡que la disfrutes!'],
+      waiting: ['¿queda mucho?', '¡la quiero ya!', '¿hay para Android?', 'llevo 5 min…'],
+      thanks: ['¡gracias!', '★★★★★', '¡qué app!', 'descargando…']
+    }
   ],
-
-  // Nombres de las "avenidas" del mapa
-  roads: ['Main St', 'Merge Ave', 'Deploy Rd', 'Async Ave', 'Commit St', 'Refactor Ln', 'Release Blvd'],
 
   /* Stack como mapa de metro: cada línea es un área y cada estación una tecnología.
      hero: true = aparece en el hero · abbr = 1–2 letras
