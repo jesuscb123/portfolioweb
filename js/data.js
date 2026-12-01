@@ -93,10 +93,32 @@ window.PORTFOLIO = {
     }
   ],
 
-  /* Formación. status: 'done' = terminado · 'now' = cursando */
+  /* Formación. status: 'done' = terminado · 'now' = cursando
+     learned → lo que se ve en la ventana al pulsar la tarjeta. Cada punto lleva:
+       tech: el nombre de una tecnología del stack (usa su color y sus siglas)  o  icon: un icono de icons.js */
   education: [
-    { title: 'Desarrollo de Aplicaciones Multiplataforma', short: 'DAM', status: 'done' },
-    { title: 'Inteligencia Artificial y Big Data', short: 'IA y Big Data', status: 'now' }
+    {
+      title: 'Desarrollo de Aplicaciones Multiplataforma', short: 'DAM', status: 'done',
+      summary: 'De la idea a la app publicada: interfaces móviles, lógica y el backend que las conecta.',
+      learned: [
+        { icon: 'grid', title: 'Creación de apps móviles', text: 'Apps Android completas, desde el diseño de pantallas hasta la publicación.' },
+        { icon: 'link', title: 'Desarrollo de APIs', text: 'Servicios REST que conectan apps, webs y bases de datos.' },
+        { tech: 'Kotlin', title: 'Kotlin', text: 'Mi lenguaje para Android, con Jetpack Compose para las interfaces.' },
+        { tech: 'Java', title: 'Java', text: 'Programación orientada a objetos y la base de todo el backend.' },
+        { tech: 'Spring Boot', title: 'Spring Boot', text: 'APIs robustas, organizadas y listas para producción.' }
+      ]
+    },
+    {
+      title: 'Inteligencia Artificial y Big Data', short: 'IA y Big Data', status: 'now',
+      summary: 'Cómo convertir grandes volúmenes de datos en modelos que aprenden y predicen.',
+      learned: [
+        { icon: 'sparkle', title: 'Entrenamiento de modelos', text: 'Preparar los datos, entrenar modelos de IA y evaluar sus resultados.' },
+        { icon: 'refresh', title: 'Ingesta de datos', text: 'Recoger datos de distintas fuentes y dejarlos listos para analizar.' },
+        { tech: 'Python', title: 'Python', text: 'El lenguaje de referencia para el análisis de datos y la IA.' },
+        { tech: 'Pandas', title: 'Pandas', text: 'Limpiar, transformar y explorar datos en tablas.' },
+        { tech: 'Spark', title: 'Spark', text: 'Procesar grandes volúmenes de datos de forma distribuida.' }
+      ]
+    }
   ],
 
   /* Certificados. Cuando tengas las imágenes, guárdalas en /assets y pon la ruta en image
