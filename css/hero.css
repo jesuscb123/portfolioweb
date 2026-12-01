@@ -50,20 +50,20 @@
 
 .map-labels { position: absolute; inset: 0; pointer-events: none; }
 @media (max-width: 959px) {
-  .map-labels { display: none; }
   .map-fade {
     background: linear-gradient(180deg, rgba(248, 245, 238, .9) 0%, rgba(248, 245, 238, .82) 42%, rgba(248, 245, 238, .25) 62%, transparent 80%);
   }
 }
+/* Nombre de cada sala: en vertical, pegado a la pared y casi transparente, como pintado en el suelo */
 .map-label {
   position: absolute;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) rotate(-90deg);
   font-family: var(--font-display);
   font-weight: 650;
-  font-size: clamp(16px, 1.45vw, 24px);
-  letter-spacing: -.02em;
+  font-size: clamp(15px, 1.35vw, 22px);
+  letter-spacing: .02em;
   white-space: nowrap;
-  color: rgba(20, 22, 27, .3);
+  color: rgba(20, 22, 27, .16);
   transition: color .3s, transform .4s var(--ease);
 }
 .map-label::after {
@@ -77,7 +77,7 @@
   transform-origin: left;
   transition: transform .45s var(--ease);
 }
-.map-label.is-hover { color: var(--ink); transform: translate(-50%, -50%) scale(1.06); }
+.map-label.is-hover { color: var(--ink); transform: translate(-50%, -50%) rotate(-90deg) scale(1.06); }
 .map-label.is-hover::after { transform: none; }
 
 /* Mobiliario (SVG) */

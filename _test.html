@@ -172,19 +172,27 @@
         <header class="section-head reveal">
           <p class="eyebrow"><span class="eyebrow-num">02</span>Stack</p>
           <h2 class="section-title" id="stack-title">Mi red de <em>tecnologías</em></h2>
-          <p class="section-lede">Cada línea es un ecosistema en el que trabajo y cada parada, una tecnología que uso. Pasa por encima de una estación para ver sus detalles.</p>
+          <p class="section-lede">Así viaja una petición por todo lo que sé hacer: sale de la app o de la web, pasa por el backend y llega a la IA. Lanza una y sigue cada paso.</p>
         </header>
 
-        <div class="metro reveal" id="metro">
-          <div class="metro-top">
-            <div class="metro-legend" id="metro-legend" role="group" aria-label="Filtrar líneas"></div>
-            <span class="metro-stamp">Plano de la red · <span id="metro-year"></span></span>
+        <div class="net reveal" id="net">
+          <div class="net-top">
+            <button class="net-run" id="net-run" type="button">
+              <span class="net-run-icon" aria-hidden="true"></span>
+              <span class="net-run-label">Lanzar petición</span>
+            </button>
+            <p class="net-step" id="net-step" aria-live="polite">Pulsa para ver cómo viaja una petición por toda la red.</p>
           </div>
-          <div class="metro-board" id="metro-board">
-            <div class="metro-map" id="metro-map"></div>
-            <div class="metro-tip" id="metro-tip" role="tooltip" hidden></div>
-            <div class="metro-list" id="metro-list"></div>
+
+          <!-- La red en horizontal: clientes (web y Android) → backend → IA -->
+          <div class="net-scene" id="net-scene">
+            <svg class="net-cables" id="net-cables" aria-hidden="true"></svg>
+            <div class="net-devices" id="net-devices"></div>
+            <span class="net-packet" id="net-packet" aria-hidden="true"></span>
           </div>
+
+          <!-- Formación y certificados -->
+          <div class="net-edu" id="net-edu"></div>
         </div>
       </div>
     </section>
@@ -266,6 +274,7 @@
   <script defer src="js/icons.js"></script>
   <script defer src="js/utils.js"></script>
   <script defer src="js/sections.js"></script>
+  <script defer src="js/stack.js"></script>
   <script defer src="js/tfg-app.js"></script>
   <script defer src="js/phone.js"></script>
   <script defer src="js/hero.js"></script>

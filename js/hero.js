@@ -49,7 +49,7 @@
   // Primera cifra: años de experiencia si los has indicado; si no, cuántas tecnologías usas
   const techCount = D.stack.reduce((n, l) => n + l.items.length, 0)
   $('#hero-proof-a').textContent = D.profile.years || techCount
-  $('#hero-proof-a-label').textContent = D.profile.years ? 'años programando' : 'tecnologías principales'
+  $('#hero-proof-a-label').textContent = D.profile.years ? 'años programando' : 'tecnologías'
 
   /* =====================================================================
      OFICINA — plano visto desde arriba con muñequitos trabajando en cada sala
@@ -499,11 +499,18 @@
         pops: def.pops,
         tint
       })
+      // Nombre de la sala en vertical, pegado a una pared: la primera franja que no tape el móvil
+      const top = v.y + 40
+      const free = x => !covered(x - 11, top + 30, 2) && !covered(x + 11, top + 30, 2)
+      const spots = [v.x + 16, room.x + 17, v.x + v.w - 16, room.x + room.w - 17]
+      // En producción, el nombre termina antes de la estantería de la tienda
+      const bottom = shopSpec ? shopSpec.y - 66 : v.y + v.h - 12
       labels.push({
         name: def.name,
         target: def.target,
-        x: v.x + v.w * 0.55,
-        y: side === 'bottom' ? wall + 20 : wall - 20
+        x: spots.find(free) ?? spots[0],
+        top,
+        max: Math.max(60, bottom - top)
       })
     })
 
@@ -543,7 +550,7 @@
 
     // Etiquetas de cada sala (clic = ir a la sección)
     labelsEl.innerHTML = labels
-      .map((l, i) => `<span class="map-label" data-i="${i}" style="left:${f(l.x)}px;top:${f(l.y)}px">${esc(l.name)}</span>`)
+      .map((l, i) => `<span class="map-label" data-i="${i}" data-top="${f(l.top)}" data-max="${f(l.max)}" style="left:${f(l.x)}px;top:${f(l.top)}px">${esc(l.name)}</span>`)
       .join('')
 
     // Gente: sentados en su puesto, paseando entre salas y una tester persiguiendo un bug
@@ -861,11 +868,16 @@
   function renderLabels() {
     labelEls = $$('.map-label', labelsEl)
     hovered = -1
-    // Que ninguna etiqueta se salga por la derecha
-    const max = panel.clientWidth - 14
+    // Van giradas: el largo del texto pasa a ser su alto, así que empiezan en data-top y bajan desde ahí.
+    // Si no caben en el hueco libre (data-max), se encogen un poco
     labelEls.forEach(el => {
-      const half = el.offsetWidth / 2
-      if (parseFloat(el.style.left) + half > max) el.style.left = `${max - half}px`
+      el.style.fontSize = ''
+      const max = +el.dataset.max
+      if (el.offsetWidth > max) {
+        const size = parseFloat(getComputedStyle(el).fontSize)
+        el.style.fontSize = `${Math.max(11, (size * max) / el.offsetWidth).toFixed(1)}px`
+      }
+      el.style.top = `${f(+el.dataset.top + el.offsetWidth / 2)}px`
     })
   }
 
@@ -895,7 +907,10 @@
     setRevealCenter()
   }
   new ResizeObserver(PF.debounce(onCopyResize, 150)).observe(copy)
-  document.fonts?.ready.then(onCopyResize)
+  document.fonts?.ready.then(() => {
+    renderLabels()
+    onCopyResize()
+  })
 
   const onCopy = (x, y) => {
     const r = copy.getBoundingClientRect()

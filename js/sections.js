@@ -1,4 +1,4 @@
-/* Navegación, textos enlazados, Stack (metro), Proyectos y Contacto */
+/* Navegación, textos enlazados, Proyectos y Contacto (el Stack está en stack.js) */
 ;(function () {
   const D = window.PORTFOLIO
   const P = D.profile
@@ -8,7 +8,6 @@
 
   /* ---------- Textos y iconos enlazados a los datos ---------- */
   const binds = { ...P, tickerPrefix: D.tickerPrefix, tickerPrefixShort: D.tickerPrefixShort }
-  const yearsText = y => `${y} ${y === 1 ? 'año' : 'años'}`
   $$('[data-bind]').forEach(el => {
     const value = binds[el.dataset.bind]
     if (value !== undefined) el.textContent = value
@@ -93,198 +92,6 @@
     { rootMargin: '0px 0px -12% 0px' }
   )
   PF.observeReveal = root => $$('.reveal', root).forEach(el => revealObserver.observe(el))
-
-  /* =====================================================================
-     STACK — mapa de metro
-     ===================================================================== */
-  const metro = $('#metro')
-  const board = $('#metro-board')
-  const mapEl = $('#metro-map')
-  const tip = $('#metro-tip')
-  const legend = $('#metro-legend')
-  const lines = D.stack
-
-  $('#metro-year').textContent = new Date().getFullYear()
-
-  const usedIn = name =>
-    D.projects.filter(p => p.tags.some(t => t.toLowerCase() === name.toLowerCase())).map(p => p.name)
-
-  legend.innerHTML = lines
-    .map(
-      l => `<button class="legend-btn" type="button" data-line="${l.id}" aria-pressed="false" style="--c:${l.color};--t:${l.text}">
-        <span class="legend-badge">${esc(l.short)}</span>${esc(l.name)}<span class="legend-count">${l.items.length}</span>
-      </button>`
-    )
-    .join('')
-
-  // Lista para pantallas estrechas
-  $('#metro-list').innerHTML = lines
-    .map(
-      l => `<div class="ml" data-line="${l.id}" style="--c:${l.color}">
-        <div class="ml-head"><span class="legend-badge" style="--c:${l.color};--t:${l.text}">${esc(l.short)}</span>${esc(l.name)}</div>
-        <ol class="ml-stops">${l.items
-          .map(
-            it => `<li><span class="ml-name">${esc(it.name)}</span><span class="ml-years">${it.years ? yearsText(it.years) : ''}</span>${it.level ? `<span class="ml-bar"><i style="--w:${it.level}%"></i></span>` : ''}</li>`
-          )
-          .join('')}</ol>
-      </div>`
-    )
-    .join('')
-
-  // Dibuja el plano con líneas que salen de un intercambiador ("Estás aquí")
-  const drawMetro = () => {
-    const W = board.clientWidth
-    const mode = W < 720 ? 'list' : 'map'
-    board.dataset.mode = mode
-    hideTip()
-    if (mode === 'list') {
-      mapEl.innerHTML = ''
-      return
-    }
-
-    const n = lines.length
-    const gap = 96
-    const top = 112
-    const bottom = 60
-    const H = top + (n - 1) * gap + bottom
-    const midY = top + ((n - 1) * gap) / 2
-    const hubX = 70
-    const off = 16
-    const maxDy = Math.max(...lines.map((_, i) => Math.abs(top + i * gap - (midY + (i - (n - 1) / 2) * off))))
-    const sx = hubX + 30 + maxDy + 70
-    const ex = W - 90
-    const maxCount = Math.max(...lines.map(l => l.items.length))
-    const step = (ex - sx) / Math.max(1, maxCount - 1)
-
-    let paths = ''
-    let stations = ''
-    let ends = ''
-
-    lines.forEach((l, i) => {
-      const y = top + i * gap
-      const y0 = midY + (i - (n - 1) / 2) * off
-      const dy = Math.abs(y - y0)
-      const lastX = sx + (l.items.length - 1) * step
-      const d = `M ${hubX} ${y0} H ${hubX + 30} L ${hubX + 30 + dy} ${y} H ${lastX + 44}`
-      const delay = i * 0.15
-
-      paths += `<g class="m-line" data-line="${l.id}"><path class="m-path" d="${d}" pathLength="1" stroke="${l.color}" style="--d:${delay}s"/></g>`
-
-      stations += `<g class="m-line" data-line="${l.id}" style="--c:${l.color}">`
-      l.items.forEach((it, k) => {
-        const x = sx + k * step
-        const label = [`${it.name}, línea ${l.name}`, it.years && yearsText(it.years), it.level && `nivel ${it.level} de 100`].filter(Boolean).join(', ')
-        stations += `<g class="m-st" tabindex="0" role="button" aria-label="${esc(label)}" data-line="${l.id}" data-k="${k}" data-x="${x}" data-y="${y}" transform="translate(${x} ${y})">
-            <g class="m-st-in" style="--d:${(delay + 0.5 + k * 0.08).toFixed(2)}s">
-              <circle class="m-ring" r="15"/>
-              <circle class="m-dot" r="9"/>
-              <text class="m-label" x="16" y="-2" transform="rotate(-35)">${esc(it.name)}</text>
-            </g>
-          </g>`
-      })
-      stations += '</g>'
-
-      ends += `<g class="m-line" data-line="${l.id}"><g class="m-end" style="--d:${(delay + 1.2).toFixed(2)}s" transform="translate(${lastX + 62} ${y})">
-          <circle r="14" fill="${l.color}"/>
-          <text text-anchor="middle" dominant-baseline="central" fill="${l.text}">${esc(l.short)}</text>
-        </g></g>`
-    })
-
-    const span = (n - 1) * off
-    const hub = `<g class="m-hub">
-        <text class="m-hub-tag" x="${hubX}" y="${midY - span / 2 - 40}" text-anchor="middle">ESTÁS AQUÍ</text>
-        <rect x="${hubX - 25}" y="${midY - span / 2 - 25}" width="50" height="${span + 50}" rx="25"/>
-        <text x="${hubX}" y="${midY}" text-anchor="middle" dominant-baseline="central">${esc(P.initials)}</text>
-      </g>`
-
-    mapEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Mapa de mi stack tecnológico">${paths}${ends}${hub}${stations}</svg>`
-  }
-
-  // Ficha flotante de cada estación
-  let tipFor = null
-  function showTip(st) {
-    const l = lines.find(x => x.id === st.dataset.line)
-    const it = l.items[+st.dataset.k]
-    const used = usedIn(it.name)
-    const x = +st.dataset.x
-    const y = +st.dataset.y
-    tipFor = st
-    $$('.m-st.is-on', mapEl).forEach(s => s.classList.remove('is-on'))
-    st.classList.add('is-on')
-
-    tip.style.setProperty('--c', l.color)
-    tip.innerHTML = `
-      <span class="tip-line"><i></i>${esc(l.short)} · ${esc(l.name)}</span>
-      <b class="tip-name">${esc(it.name)}</b>
-      ${it.years || it.level ? `<span class="tip-meta"><span>${it.years ? `${yearsText(it.years)} usándolo` : ''}</span><span>${it.level ? `${it.level}/100` : ''}</span></span>` : ''}
-      ${it.level ? `<span class="tip-bar"><i style="width:${it.level}%"></i></span>` : ''}
-      <span class="tip-used">${used.length ? `Usado en <b>${used.map(esc).join(', ')}</b>` : `Parada ${+st.dataset.k + 1} de ${l.items.length} en la línea ${esc(l.name)}`}</span>`
-    tip.hidden = false
-
-    const tw = 230
-    const bw = board.clientWidth
-    const left = Math.min(bw - tw / 2 - 12, Math.max(tw / 2 + 12, x))
-    const below = y + 26 + tip.offsetHeight < board.clientHeight
-    tip.classList.toggle('is-above', !below)
-    tip.style.left = `${left}px`
-    tip.style.top = below ? `${y + 26}px` : `${y - 26 - tip.offsetHeight}px`
-    // La flecha apunta a la estación aunque la ficha se haya desplazado
-    tip.style.setProperty('--arrow', `${x - left}px`)
-  }
-  function hideTip() {
-    tip.hidden = true
-    if (tipFor) tipFor.classList.remove('is-on')
-    tipFor = null
-  }
-
-  mapEl.addEventListener('pointerover', e => {
-    const st = e.target.closest('.m-st')
-    if (st && st !== tipFor) showTip(st)
-  })
-  mapEl.addEventListener('pointerleave', hideTip)
-  mapEl.addEventListener('focusin', e => {
-    const st = e.target.closest('.m-st')
-    if (st) showTip(st)
-  })
-  mapEl.addEventListener('focusout', hideTip)
-  mapEl.addEventListener('click', e => {
-    const st = e.target.closest('.m-st')
-    if (st) showTip(st)
-  })
-  mapEl.addEventListener('keydown', e => {
-    const st = e.target.closest('.m-st')
-    if (st && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault()
-      showTip(st)
-    }
-    if (e.key === 'Escape') hideTip()
-  })
-
-  // Leyenda: enfoca una línea y atenúa las demás
-  legend.addEventListener('click', e => {
-    const btn = e.target.closest('.legend-btn')
-    if (!btn) return
-    const id = btn.dataset.line
-    const same = metro.dataset.focus === id
-    $$('.legend-btn', legend).forEach(b => b.setAttribute('aria-pressed', String(!same && b === btn)))
-    $$('.m-line', mapEl).forEach(g => g.classList.toggle('is-focus', !same && g.dataset.line === id))
-    $$('.ml', board).forEach(g => (g.hidden = !same && g.dataset.line !== id))
-    if (same) delete metro.dataset.focus
-    else metro.dataset.focus = id
-  })
-
-  drawMetro()
-  let lastW = board.clientWidth
-  new ResizeObserver(
-    PF.debounce(() => {
-      if (board.clientWidth === lastW) return
-      lastW = board.clientWidth
-      drawMetro()
-      if (metro.dataset.focus) {
-        $$('.m-line', mapEl).forEach(g => g.classList.toggle('is-focus', g.dataset.line === metro.dataset.focus))
-      }
-    }, 120)
-  ).observe(board)
 
   /* =====================================================================
      PROYECTOS
@@ -473,13 +280,4 @@
 
   /* ---------- Activa los revelados ---------- */
   PF.observeReveal(document)
-  const metroObserver = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return
-      metro.classList.add('is-in')
-      metroObserver.disconnect()
-    },
-    { rootMargin: '0px 0px -20% 0px' }
-  )
-  metroObserver.observe(metro)
 })()

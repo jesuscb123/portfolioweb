@@ -17,7 +17,7 @@ window.PORTFOLIO = {
     lede:
       'Desarrollador de software en Cádiz. Trabajo con Java, Kotlin y Python, construyo APIs con Spring Boot y FastAPI y llevo proyectos hasta producción. Busco mi próximo puesto, presencial o en remoto.',
     email: 'jesuscondebarba@gmail.com',
-    // Opcional: años de experiencia (p. ej. '3+'). Si lo dejas vacío, el hero muestra cuántas tecnologías usas
+    // Opcional: años de experiencia (p. ej. '3+'). Si lo dejas vacío, el hero muestra cuántas tecnologías conoces
     years: '',
     availability: 'Buscando empleo · presencial o en remoto',
     // Lo que se ve en el widget "Busco" del móvil y en la app "Sobre mí"
@@ -55,26 +55,57 @@ window.PORTFOLIO = {
     }
   ],
 
-  /* Stack como mapa de metro: cada línea es un área y cada estación una tecnología.
-     hero: true = aparece en el hero · abbr = 1–2 letras
-     Opcional por tecnología: years (años usándola) y level (0–100) para mostrar tu experiencia */
+  /* Stack como una red de dispositivos conectados: cada área es un aparato con su mini demo.
+     device → pc (web), phone (app), server (backend) o robot (IA). Cada uno solo puede salir una vez
+     hero: true = aparece en el hero y en el widget del móvil (pon 5 como mucho) · abbr = 1–2 letras */
   stack: [
     {
-      id: 'jvm', short: 'L1', name: 'JVM', color: '#F6B51E', text: '#14161B',
+      id: 'web', device: 'pc', short: 'WEB', name: 'Web', color: '#E5734B', text: '#FFFFFF',
+      items: [
+        { name: 'HTML', abbr: 'Ht' },
+        { name: 'CSS', abbr: 'Cs' },
+        { name: 'JavaScript', abbr: 'JS' }
+      ]
+    },
+    {
+      id: 'android', device: 'phone', short: 'APP', name: 'Android', color: '#5BAA6E', text: '#FFFFFF',
+      items: [
+        { name: 'Kotlin', abbr: 'Kt', hero: true },
+        { name: 'Jetpack Compose', abbr: 'JC', hero: true }
+      ]
+    },
+    {
+      id: 'backend', device: 'server', short: 'API', name: 'Backend', color: '#F6B51E', text: '#14161B',
       items: [
         { name: 'Java', abbr: 'Ja', hero: true },
-        { name: 'Kotlin', abbr: 'Kt', hero: true },
         { name: 'Spring Boot', abbr: 'SB', hero: true }
       ]
     },
     {
-      id: 'python', short: 'L2', name: 'Python', color: '#2E86AB', text: '#FFFFFF',
+      id: 'ia', device: 'robot', short: 'IA', name: 'IA y datos', color: '#2E86AB', text: '#FFFFFF',
       items: [
         { name: 'Python', abbr: 'Py', hero: true },
-        { name: 'FastAPI', abbr: 'FA', hero: true }
+        { name: 'FastAPI', abbr: 'FA' },
+        { name: 'Pandas', abbr: 'Pd' },
+        { name: 'Spark', abbr: 'Sp' },
+        { name: 'Claude', abbr: 'Cl' }
       ]
     }
   ],
+
+  /* Formación. status: 'done' = terminado · 'now' = cursando */
+  education: [
+    { title: 'Desarrollo de Aplicaciones Multiplataforma', short: 'DAM', status: 'done' },
+    { title: 'Inteligencia Artificial y Big Data', short: 'IA y Big Data', status: 'now' }
+  ],
+
+  /* Certificados. Cuando tengas las imágenes, guárdalas en /assets y pon la ruta en image
+     (p. ej. 'assets/certs/ia-1.jpg'); también puedes cambiar el título por el nombre exacto */
+  certifications: [
+    { title: 'Certificado de Inteligencia Artificial', area: 'IA', image: '' },
+    { title: 'Certificado de Inteligencia Artificial', area: 'IA', image: '' }
+  ],
+
 
   /* Proyectos: cada uno es una app en el escritorio Android del móvil y una fila en Proyectos.
      url        → web en producción (la app se abre como un navegador dentro del móvil)

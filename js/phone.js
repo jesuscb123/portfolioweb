@@ -78,7 +78,8 @@
      ESCRITORIO
      ===================================================================== */
   const [w1, w2, w3] = D.wallpaper || ['#F6B51E', '#E4572E', '#2E86AB']
-  const techNames = D.stack.flatMap(l => l.items.map(it => it.name))
+  // En el widget del escritorio solo caben las tecnologías destacadas (hero: true)
+  const techNames = D.stack.flatMap(l => l.items.filter(it => it.hero).map(it => it.name))
 
   screen.style.setProperty('--w1', w1)
   screen.style.setProperty('--w2', w2)
@@ -109,7 +110,7 @@
 
       <div class="an-stack-widget" aria-label="Stack: ${esc(techNames.join(', '))}">
         ${D.stack
-          .flatMap(l => l.items.map(it => `<span style="--c:${l.color};--t:${l.text}">${esc(it.name)}</span>`))
+          .flatMap(l => l.items.filter(it => it.hero).map(it => `<span style="--c:${l.color};--t:${l.text}">${esc(it.name)}</span>`))
           .join('')}
       </div>
 
