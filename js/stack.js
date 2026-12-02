@@ -1,5 +1,5 @@
 /* Stack: el viaje de una petición por todo lo que sé hacer, en horizontal.
-   Clientes (web y Android) → backend (Java, Spring Boot) → IA (Python, FastAPI…) */
+   Clientes (web con HTML, CSS, JavaScript y PHP, y Android) → backend (Java, Spring Boot) → IA (Python, FastAPI…) */
 ;(function () {
   const D = window.PORTFOLIO
   const PF = window.PF
@@ -121,8 +121,12 @@
       text: 'Mientras, el panel web pide las estadísticas'
     },
     {
-      from: 'server', to: 'pc', tech: 'HTML · CSS',
-      text: 'El backend responde y la web lo pinta con HTML y CSS'
+      from: 'server', to: 'pc', tech: 'Spring Boot',
+      text: 'El backend devuelve las estadísticas al panel web'
+    },
+    {
+      at: 'pc', tech: 'PHP · HTML · CSS',
+      text: 'PHP monta la página con los datos y HTML y CSS la pintan'
     }
   ].filter(s => (s.at ? devEl(s.at) : devEl(s.from) && devEl(s.to)))
 
@@ -201,7 +205,7 @@
     D.stack.flatMap(a => a.items.map(it => [it.name.toLowerCase(), { abbr: it.abbr, color: a.color, text: a.text }]))
   )
 
-  // Cada tarjeta es un botón que abre su ventana
+  // Cada tarjeta lleva otra debajo que asoma un poco; al pasar el ratón (o al tocarla) sale con todo el detalle
   const STATUS = {
     done: { cls: 'is-done', label: 'Terminado', color: '#5BAA6E', icon: '✓' },
     now: { cls: 'is-now', label: 'Cursando ahora', color: '#F6B51E', icon: '<i class="live-dot"></i>' },
@@ -211,130 +215,77 @@
     ...edu.map((e, i) => ({ kind: e.status === 'now' ? 'now' : 'done', i, title: e.title })),
     ...(certs.length ? [{ kind: 'cert', title: certArea }] : [])
   ]
-  $('#net-edu').innerHTML = cards
-    .map((c, k) => {
-      const st = STATUS[c.kind]
-      const label = c.kind === 'cert' ? (certs.length === 1 ? 'Certificado' : 'Certificados') : st.label
-      return `<button class="edu ${st.cls}" type="button" data-k="${k}" aria-haspopup="dialog">
-          <span class="edu-icon" aria-hidden="true">${c.kind === 'cert' ? certs.length : st.icon}</span>
-          <span class="edu-text"><span class="edu-k">${label}</span><b>${esc(c.title)}</b></span>
-          <span class="edu-more" aria-hidden="true">${I.plus || '+'}</span>
-        </button>`
-    })
-    .join('')
 
-  /* ---------- La ventana: crece desde la tarjeta y lo aprendido entra en cascada ---------- */
-  const modal = $('#edu-modal')
   const glyph = item => {
     const t = item.tech && techInfo[item.tech.toLowerCase()]
-    if (t) return `<span class="em-ic" style="--ic:${t.color};--it:${t.text}">${esc(t.abbr || item.tech.slice(0, 2))}</span>`
-    return `<span class="em-ic is-icon">${I[item.icon] || '•'}</span>`
+    if (t) return `<span class="es-ic" style="--ic:${t.color};--it:${t.text}">${esc(t.abbr || item.tech.slice(0, 2))}</span>`
+    return `<span class="es-ic is-icon">${I[item.icon] || '•'}</span>`
   }
 
-  const modalHtml = c => {
-    const st = STATUS[c.kind]
-    const head = (status, title, summary) => `<header class="em-head">
-        <span class="em-status ${st.cls}">${status}</span>
-        <h3 class="em-title" id="edu-modal-title">${esc(title)}</h3>
-        ${summary ? `<p class="em-sum">${esc(summary)}</p>` : ''}
-        <button class="em-close" type="button" aria-label="Cerrar">${I.close || '×'}</button>
-      </header>`
-
+  const sheetHtml = c => {
     if (c.kind === 'cert') {
-      return `${head(`${certs.length} ${certs.length === 1 ? 'certificado' : 'certificados'}`, `Certificados de ${certArea}`, '')}
-        <p class="em-k">Mis certificados</p>
-        <ul class="em-certs">${certs
-          .map(
-            (cert, i) => `<li style="--i:${i}">${
-              cert.image
-                ? `<a class="em-cert-img" href="${esc(cert.image)}" target="_blank" rel="noopener"><img src="${esc(cert.image)}" alt="${esc(cert.title)}" loading="lazy"></a>`
-                : `<span class="em-cert-art" aria-hidden="true"><i></i><i></i><i></i><b></b></span>`
-            }<span class="em-cert-name">${esc(cert.title)}</span></li>`
-          )
+      return `<p class="es-k">Mis certificados</p>
+        <ul class="es-certs">${certs
+          .map(cert => {
+            const art = cert.image
+              ? `<img src="${esc(cert.image)}" alt="" loading="lazy">`
+              : '<span class="es-cert-art" aria-hidden="true"><i></i><i></i><b></b></span>'
+            const name = `<span class="es-cert-name">${esc(cert.title)}</span>`
+            return cert.image
+              ? `<li><a class="es-cert" href="${esc(cert.image)}" target="_blank" rel="noopener">${art}${name}</a></li>`
+              : `<li><span class="es-cert">${art}${name}</span></li>`
+          })
           .join('')}</ul>`
     }
-
     const e = edu[c.i]
-    const status = c.kind === 'now' ? '<i class="live-dot"></i>Cursando ahora' : '✓ Terminado'
-    return `${head(status, e.title, e.summary)}
-      <p class="em-k">Lo que he aprendido</p>
-      <ul class="em-list">${(e.learned || [])
+    return `<p class="es-k">Lo que he aprendido</p>
+      <ul class="es-list">${(e.learned || [])
         .map(
-          (item, i) => `<li style="--i:${i}">${glyph(item)}<span class="em-item"><b>${esc(item.title)}</b>${
+          item => `<li>${glyph(item)}<span class="es-item"><b>${esc(item.title)}</b>${
             item.text ? `<span>${esc(item.text)}</span>` : ''
           }</span></li>`
         )
         .join('')}</ul>`
   }
 
-  let opener = null
-  const openModal = btn => {
-    if (modal.open) return
-    const c = cards[+btn.dataset.k]
-    opener = btn
-    modal.style.setProperty('--c', STATUS[c.kind].color)
-    // El foco va a la ventana (no a la X), así no aparece el anillo de foco nada más abrir
-    modal.innerHTML = `<div class="em-card" tabindex="-1" autofocus>${modalHtml(c)}</div>`
-    modal.showModal()
-    document.documentElement.classList.add('has-modal')
-    if (reduced || !modal.animate) return
-    // Sale desde la tarjeta pulsada y crece hasta el centro
-    const from = btn.getBoundingClientRect()
-    const to = modal.getBoundingClientRect()
-    const dx = from.left + from.width / 2 - (to.left + to.width / 2)
-    const dy = from.top + from.height / 2 - (to.top + to.height / 2)
-    modal.animate(
-      [
-        { transform: `translate(${dx}px, ${dy}px) scale(.3)`, opacity: 0 },
-        { transform: 'none', opacity: 1 }
-      ],
-      { duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)' }
-    )
-  }
+  const eduEl = $('#net-edu')
+  eduEl.innerHTML = cards
+    .map((c, k) => {
+      const st = STATUS[c.kind]
+      const label = c.kind === 'cert' ? (certs.length === 1 ? 'Certificado' : 'Certificados') : st.label
+      return `<div class="edu ${st.cls}" style="--c:${st.color}">
+          <button class="edu-front" type="button" aria-expanded="false" aria-controls="edu-sheet-${k}">
+            <span class="edu-icon" aria-hidden="true">${c.kind === 'cert' ? certs.length : st.icon}</span>
+            <span class="edu-text"><span class="edu-k">${label}</span><b>${esc(c.title)}</b></span>
+            <span class="edu-more" aria-hidden="true">${I.chevronDown || '+'}</span>
+          </button>
+          <div class="edu-sheet" id="edu-sheet-${k}"><div class="edu-sheet-in">${sheetHtml(c)}</div></div>
+        </div>`
+    })
+    .join('')
 
-  let closing = false
-  const closeModal = async () => {
-    if (!modal.open || closing) return
-    closing = true
-    modal.classList.add('is-closing')
-    if (!reduced && modal.animate && opener) {
-      const from = opener.getBoundingClientRect()
-      const to = modal.getBoundingClientRect()
-      const dx = from.left + from.width / 2 - (to.left + to.width / 2)
-      const dy = from.top + from.height / 2 - (to.top + to.height / 2)
-      const anim = modal.animate(
-        [
-          { transform: 'none', opacity: 1 },
-          { transform: `translate(${dx}px, ${dy}px) scale(.3)`, opacity: 0 }
-        ],
-        { duration: 300, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }
-      )
-      // Por si la animación no llega a terminar (pestaña en segundo plano…), se cierra igual
-      await Promise.race([anim.finished, new Promise(resolve => setTimeout(resolve, 380))])
-    }
-    modal.close()
-    cleanup()
+  // Clic o toque: deja la tarjeta de debajo fuera (y recoge las demás)
+  const setOpen = (card, open) => {
+    card.classList.toggle('is-open', open)
+    $('.edu-front', card).setAttribute('aria-expanded', open)
   }
-  // Deja la ventana lista para la próxima vez y desbloquea el scroll de la página
-  const cleanup = () => {
-    modal.getAnimations().forEach(a => a.cancel())
-    modal.classList.remove('is-closing')
-    document.documentElement.classList.remove('has-modal')
-    closing = false
-  }
-  modal.addEventListener('close', cleanup)
-  // Esc: se cierra con la misma animación
-  modal.addEventListener('cancel', e => {
-    e.preventDefault()
-    closeModal()
+  eduEl.addEventListener('click', e => {
+    const front = e.target.closest('.edu-front')
+    if (!front) return
+    const card = front.parentElement
+    const open = !card.classList.contains('is-open')
+    $$('.edu.is-open', eduEl).forEach(c => c !== card && setOpen(c, false))
+    setOpen(card, open)
   })
-  // Clic en la X o fuera de la ventana
-  modal.addEventListener('click', e => {
-    if (e.target === modal || e.target.closest('.em-close')) closeModal()
+  document.addEventListener('click', e => {
+    if (!eduEl.contains(e.target)) $$('.edu.is-open', eduEl).forEach(c => setOpen(c, false))
   })
-  $('#net-edu').addEventListener('click', e => {
-    const btn = e.target.closest('.edu')
-    if (btn) openModal(btn)
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return
+    const card = $('.edu.is-open', eduEl)
+    if (!card) return
+    setOpen(card, false)
+    $('.edu-front', card).focus()
   })
 
   /* ---------- Arranque ---------- */

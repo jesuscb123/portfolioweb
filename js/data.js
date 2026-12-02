@@ -15,7 +15,7 @@ window.PORTFOLIO = {
     photo: 'assets/profile.svg',
     tagline: 'Portfolio de desarrollo',
     lede:
-      'Desarrollador de software en Cádiz. Trabajo con Java, Kotlin y Python, construyo APIs con Spring Boot y FastAPI y llevo proyectos hasta producción. Busco mi próximo puesto, presencial o en remoto.',
+      'Desarrollador de software en Cádiz. Trabajo con Java, Kotlin, Python, PHP, HTML, CSS y JavaScript, construyo APIs con Spring Boot y FastAPI y llevo proyectos hasta producción. Busco mi próximo puesto, presencial o en remoto.',
     email: 'jesuscondebarba@gmail.com',
     // Opcional: años de experiencia (p. ej. '3+'). Si lo dejas vacío, el hero muestra cuántas tecnologías conoces
     years: '',
@@ -57,14 +57,15 @@ window.PORTFOLIO = {
 
   /* Stack como una red de dispositivos conectados: cada área es un aparato con su mini demo.
      device → pc (web), phone (app), server (backend) o robot (IA). Cada uno solo puede salir una vez
-     hero: true = aparece en el hero y en el widget del móvil (pon 5 como mucho) · abbr = 1–2 letras */
+     hero: true = aparece en el hero, en el widget del móvil y en "Sobre mí" (no pongas más de 9 o 10) · abbr = 1–2 letras */
   stack: [
     {
       id: 'web', device: 'pc', short: 'WEB', name: 'Web', color: '#E5734B', text: '#FFFFFF',
       items: [
-        { name: 'HTML', abbr: 'Ht' },
-        { name: 'CSS', abbr: 'Cs' },
-        { name: 'JavaScript', abbr: 'JS' }
+        { name: 'HTML', abbr: 'Ht', hero: true },
+        { name: 'CSS', abbr: 'Cs', hero: true },
+        { name: 'JavaScript', abbr: 'JS', hero: true },
+        { name: 'PHP', abbr: 'Ph', hero: true }
       ]
     },
     {
@@ -94,7 +95,7 @@ window.PORTFOLIO = {
   ],
 
   /* Formación. status: 'done' = terminado · 'now' = cursando
-     learned → lo que se ve en la ventana al pulsar la tarjeta. Cada punto lleva:
+     learned → lo que sale en la tarjeta de debajo al pasar el ratón. Cada punto lleva:
        tech: el nombre de una tecnología del stack (usa su color y sus siglas)  o  icon: un icono de icons.js */
   education: [
     {

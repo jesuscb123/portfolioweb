@@ -130,6 +130,15 @@
 
     <div class="an-toast" role="status" aria-live="polite"></div>
 
+    <button class="an-notif" type="button" aria-label="Toca las apps: son mis proyectos. Cerrar aviso">
+      <span class="an-notif-icon" aria-hidden="true">${I.hand}</span>
+      <span class="an-notif-body" aria-hidden="true">
+        <span class="an-notif-head">Portfolio<i>·</i>ahora<span class="an-notif-dot"></span></span>
+        <b>Toca las apps</b>
+        <span>Son mis proyectos, pruébalos</span>
+      </span>
+    </button>
+
     <nav class="an-nav" aria-label="Navegación del móvil">
       <button type="button" data-nav="back" aria-label="Atrás">${I.navBack}</button>
       <button type="button" data-nav="home" aria-label="Inicio">${I.navHome}</button>
@@ -154,6 +163,24 @@
   }
   tickClock()
   setInterval(tickClock, 30000)
+
+  // Notificación con la pista "toca las apps": entra al acabar el splash y se va al abrir una app o al tocarla
+  const notifEl = $('.an-notif', screen)
+  notifEl.tabIndex = -1
+  const dismissNotif = () => {
+    if (!notifEl.isConnected) return
+    notifEl.classList.remove('is-on')
+    setTimeout(() => notifEl.remove(), reduced ? 0 : 400)
+  }
+  notifEl.addEventListener('click', e => {
+    e.stopPropagation()
+    dismissNotif()
+  })
+  setTimeout(() => {
+    if (!notifEl.isConnected) return
+    notifEl.classList.add('is-on')
+    notifEl.tabIndex = 0
+  }, document.documentElement.classList.contains('has-splash') ? 3600 : 1600)
 
   let toastTimer
   const toast = msg => {
@@ -455,6 +482,7 @@
   function openApp(id, opts = {}) {
     const a = appById(id)
     if (!a) return
+    dismissNotif()
     if (a.kind === 'link') {
       toast(`Abriendo ${a.name}…`)
       window.open(a.href, '_blank', 'noopener')

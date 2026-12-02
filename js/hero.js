@@ -55,11 +55,8 @@
      OFICINA — plano visto desde arriba con muñequitos trabajando en cada sala
      ===================================================================== */
   const plan = $('#map-plan')
-  const labelsEl = $('#map-labels')
   const peopleEl = $('#map-people')
   const mapEl = $('#map')
-  const cursor = $('#map-cursor')
-  const cursorName = $('b', cursor)
 
   // Dónde va cada sala (fracción del ancho / alto del hero). Las cuatro miden lo mismo y
   // forman una cuadrícula simétrica de 2 × 2 alrededor del pasillo, en el sentido de las
@@ -432,6 +429,14 @@
     const L = narrow
       ? LAYOUT.narrow
       : { ...LAYOUT.wide, open: { ...LAYOUT.wide.open, w: x0 - 0.005 }, rooms: wideRooms(x0) }
+    // En escritorio el móvil se centra en el pasillo vertical que separa las dos columnas de salas
+    spot.style.translate = ''
+    if (!narrow) {
+      const { ideas, proj } = L.rooms
+      const hallX = ((ideas.x + ideas.w + proj.x) / 2) * W
+      const s = phoneBox()
+      spot.style.translate = `${f(hallX - (s.x + s.r) / 2)}px 0`
+    }
     const phone = phoneBox()
     const hallY = L.hall * H
     // Lo que toca el borde inferior se alarga por si la barra del navegador móvil estira el panel
@@ -458,7 +463,6 @@
     let doorSvg = ''
     const seated = []
     const stations = []
-    const labels = []
     let arena = null
     let shop = null
 
@@ -499,19 +503,6 @@
         pops: def.pops,
         tint
       })
-      // Nombre de la sala en vertical, pegado a una pared: la primera franja que no tape el móvil
-      const top = v.y + 40
-      const free = x => !covered(x - 11, top + 30, 2) && !covered(x + 11, top + 30, 2)
-      const spots = [v.x + 16, room.x + 17, v.x + v.w - 16, room.x + room.w - 17]
-      // En producción, el nombre termina antes de la estantería de la tienda
-      const bottom = shopSpec ? shopSpec.y - 66 : v.y + v.h - 12
-      labels.push({
-        name: def.name,
-        target: def.target,
-        x: spots.find(free) ?? spots[0],
-        top,
-        max: Math.max(60, bottom - top)
-      })
     })
 
     // Cola de clientes: cuántos caben entre el borde y la puerta, y cintas separadoras
@@ -532,7 +523,6 @@
     }
 
     furniture = composeOpen(px(L.open), hallY, W, H, shop ? shop.y - 56 : Infinity) + furniture
-    if (!narrow) furniture += plant(x0 * W - 22, hallY - 40, 10) + plant(x0 * W - 22, hallY + 40, 10)
 
     plan.innerHTML = `<svg viewBox="0 0 ${W} ${H + OVER}" width="${W}" height="${H + OVER}" fill="none">
       <defs>
@@ -547,11 +537,6 @@
       <g class="o-door">${doorSvg}</g>
       <g class="o-wall">${wallSvg}</g>
     </svg>`
-
-    // Etiquetas de cada sala (clic = ir a la sección)
-    labelsEl.innerHTML = labels
-      .map((l, i) => `<span class="map-label" data-i="${i}" data-top="${f(l.top)}" data-max="${f(l.max)}" style="left:${f(l.x)}px;top:${f(l.top)}px">${esc(l.name)}</span>`)
-      .join('')
 
     // Gente: sentados en su puesto, paseando entre salas y una tester persiguiendo un bug
     seq = 0
@@ -624,8 +609,7 @@
     people.forEach(place)
     if (bug) place(bug)
 
-    world = { W, H, hallY, covered, stations, sitters, walkers, bug, chaser, arena, labels, store, copyBottom, textRight, narrow, popClock: 2 }
-    renderLabels()
+    world = { W, H, hallY, covered, stations, sitters, walkers, bug, chaser, arena, store, copyBottom, textRight, narrow, popClock: 2 }
   }
 
   // Ruta de una sala a otra: salir por la puerta, recorrer el pasillo y entrar por la otra puerta
@@ -861,26 +845,6 @@
     mapEl.style.setProperty('--cy', `${s.top + s.height / 2 - p.top}px`)
   }
 
-  /* ---------- Cursor: "Ir a …" sobre el plano ---------- */
-  let labelEls = []
-  let hovered = -1
-
-  function renderLabels() {
-    labelEls = $$('.map-label', labelsEl)
-    hovered = -1
-    // Van giradas: el largo del texto pasa a ser su alto, así que empiezan en data-top y bajan desde ahí.
-    // Si no caben en el hueco libre (data-max), se encogen un poco
-    labelEls.forEach(el => {
-      el.style.fontSize = ''
-      const max = +el.dataset.max
-      if (el.offsetWidth > max) {
-        const size = parseFloat(getComputedStyle(el).fontSize)
-        el.style.fontSize = `${Math.max(11, (size * max) / el.offsetWidth).toFixed(1)}px`
-      }
-      el.style.top = `${f(+el.dataset.top + el.offsetWidth / 2)}px`
-    })
-  }
-
   build()
   setRevealCenter()
   sync()
@@ -907,58 +871,7 @@
     setRevealCenter()
   }
   new ResizeObserver(PF.debounce(onCopyResize, 150)).observe(copy)
-  document.fonts?.ready.then(() => {
-    renderLabels()
-    onCopyResize()
-  })
-
-  const onCopy = (x, y) => {
-    const r = copy.getBoundingClientRect()
-    const m = 28
-    return x > r.left - m && x < r.right + m && y > r.top - m && y < r.bottom + m
-  }
-  const freeAt = e => e.pointerType === 'mouse' && !spot.contains(e.target) && !onCopy(e.clientX, e.clientY)
-
-  const nearestLabel = (x, y) => {
-    let best = -1
-    let dist = Infinity
-    labelEls.forEach((el, i) => {
-      const r = el.getBoundingClientRect()
-      if (!r.width) return
-      const d = Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y)
-      if (d < dist) {
-        dist = d
-        best = i
-      }
-    })
-    return best
-  }
-
-  const setHover = i => {
-    if (i === hovered) return
-    labelEls[hovered]?.classList.remove('is-hover')
-    hovered = i
-    labelEls[hovered]?.classList.add('is-hover')
-    if (i >= 0) cursorName.textContent = world.labels[i].name
-  }
-
-  panel.addEventListener('pointermove', e => {
-    if (!labelEls.length) return
-    const box = panel.getBoundingClientRect()
-    const free = freeAt(e) && window.innerWidth >= 960
-    cursor.style.transform = `translate(${e.clientX - box.left}px, ${e.clientY - box.top}px)`
-    cursor.style.opacity = free ? '1' : '0'
-    panel.style.cursor = free ? 'pointer' : ''
-    setHover(free ? nearestLabel(e.clientX, e.clientY) : -1)
-  })
-  panel.addEventListener('pointerleave', () => {
-    cursor.style.opacity = '0'
-    setHover(-1)
-  })
-  panel.addEventListener('click', e => {
-    if (!freeAt(e) || hovered < 0 || window.innerWidth < 960) return
-    PF.go(world.labels[hovered].target)
-  })
+  document.fonts?.ready.then(onCopyResize)
 
   /* =====================================================================
      SPLASH — se encoge hasta la pantalla del móvil y se convierte en la app
