@@ -57,35 +57,36 @@ window.PORTFOLIO = {
 
   /* Stack como una red de dispositivos conectados: cada área es un aparato con su mini demo.
      device → pc (web), phone (app), server (backend) o robot (IA). Cada uno solo puede salir una vez
-     hero: true = aparece en el hero, en el widget del móvil y en "Sobre mí" (no pongas más de 9 o 10) · abbr = 1–2 letras */
+     hero: true = aparece en el hero, en el widget del móvil y en "Sobre mí" (no pongas más de 9 o 10) · abbr = 1–2 letras
+     logo = su logo (en assets/tech/); en el hero se ve el logo en lugar de las siglas */
   stack: [
     {
       id: 'web', device: 'pc', short: 'WEB', name: 'Web', color: '#E5734B', text: '#FFFFFF',
       items: [
-        { name: 'HTML', abbr: 'Ht', hero: true },
-        { name: 'CSS', abbr: 'Cs', hero: true },
-        { name: 'JavaScript', abbr: 'JS', hero: true },
-        { name: 'PHP', abbr: 'Ph', hero: true }
+        { name: 'HTML', abbr: 'Ht', hero: true, logo: 'assets/tech/html.svg' },
+        { name: 'CSS', abbr: 'Cs', hero: true, logo: 'assets/tech/css.svg' },
+        { name: 'JavaScript', abbr: 'JS', hero: true, logo: 'assets/tech/javascript.svg' },
+        { name: 'PHP', abbr: 'Ph', hero: true, logo: 'assets/tech/php.svg' }
       ]
     },
     {
       id: 'android', device: 'phone', short: 'APP', name: 'Android', color: '#5BAA6E', text: '#FFFFFF',
       items: [
-        { name: 'Kotlin', abbr: 'Kt', hero: true },
-        { name: 'Jetpack Compose', abbr: 'JC', hero: true }
+        { name: 'Kotlin', abbr: 'Kt', hero: true, logo: 'assets/tech/kotlin.svg' },
+        { name: 'Jetpack Compose', abbr: 'JC', hero: true, logo: 'assets/tech/jetpack-compose.svg' }
       ]
     },
     {
       id: 'backend', device: 'server', short: 'API', name: 'Backend', color: '#F6B51E', text: '#14161B',
       items: [
-        { name: 'Java', abbr: 'Ja', hero: true },
-        { name: 'Spring Boot', abbr: 'SB', hero: true }
+        { name: 'Java', abbr: 'Ja', hero: true, logo: 'assets/tech/java.svg' },
+        { name: 'Spring Boot', abbr: 'SB', hero: true, logo: 'assets/tech/spring-boot.svg' }
       ]
     },
     {
       id: 'ia', device: 'robot', short: 'IA', name: 'IA y datos', color: '#2E86AB', text: '#FFFFFF',
       items: [
-        { name: 'Python', abbr: 'Py', hero: true },
+        { name: 'Python', abbr: 'Py', hero: true, logo: 'assets/tech/python.svg' },
         { name: 'FastAPI', abbr: 'FA' },
         { name: 'Pandas', abbr: 'Pd' },
         { name: 'Spark', abbr: 'Sp' },

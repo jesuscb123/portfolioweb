@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/hero.css">
   <link rel="stylesheet" href="css/sections.css">
   <link rel="stylesheet" href="css/tfg-app.css">
+  <link rel="stylesheet" href="css/dark.css">
 
   <script>
     // Antes de pintar: activa JS y decide si hay splash (solo escritorio y sin reduced motion)
@@ -25,6 +26,13 @@
       var small = window.matchMedia('(max-width: 767px)').matches
       if (!reduced && !small) root.classList.add('has-splash')
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+
+      // Tema: el que se eligió con el botón o, si no, el del sistema
+      var saved = null
+      try { saved = localStorage.getItem('theme') } catch (e) {}
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+      root.setAttribute('data-theme', dark ? 'dark' : 'light')
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#0E1013' : '#F4F0E8'
     })()
   </script>
 </head>
@@ -34,7 +42,48 @@
   <!-- Splash: se encoge hasta la pantalla del móvil y se convierte en la app -->
   <div class="splash" id="splash" aria-hidden="true">
     <div class="splash-content" id="splash-content">
-      <span class="splash-mark"><span data-bind="initials"></span></span>
+      <!-- El muñequito del móvil (assets/profile.svg) con la mano levantada saludando -->
+      <span class="splash-mark">
+        <svg viewBox="0 0 400 400" aria-hidden="true">
+          <defs>
+            <linearGradient id="sw-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FDEFC8"/>
+              <stop offset=".55" stop-color="#F6B51E"/>
+              <stop offset="1" stop-color="#E4572E"/>
+            </linearGradient>
+            <linearGradient id="sw-shirt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2A2D34"/>
+              <stop offset="1" stop-color="#14161B"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="400" fill="url(#sw-bg)"/>
+          <g opacity=".18" stroke="#fff" stroke-width="2">
+            <path d="M-40 120 440 18M-40 220 440 118M-40 320 440 218M-40 420 440 318"/>
+            <path d="M60 -20 162 460M160 -20 262 460M260 -20 362 460"/>
+          </g>
+          <path d="M60 400c8-78 64-122 140-122s132 44 140 122Z" fill="url(#sw-shirt)"/>
+          <path d="M170 280h60l-30 40Z" fill="#F6B51E"/>
+          <rect x="176" y="232" width="48" height="52" rx="18" fill="#E9B98F"/>
+          <ellipse cx="200" cy="178" rx="70" ry="78" fill="#F2C9A0"/>
+          <path d="M128 168c-4-62 34-98 78-98 50 0 78 32 74 94-10-30-30-46-58-50-22 18-60 30-94 54Z" fill="#14161B"/>
+          <rect x="150" y="170" width="44" height="30" rx="12" fill="none" stroke="#14161B" stroke-width="7"/>
+          <rect x="206" y="170" width="44" height="30" rx="12" fill="none" stroke="#14161B" stroke-width="7"/>
+          <path d="M194 182h12" stroke="#14161B" stroke-width="6"/>
+          <path d="M178 220c12 14 32 14 44 0" fill="none" stroke="#14161B" stroke-width="6" stroke-linecap="round"/>
+          <g class="splash-wave">
+            <path d="M310 372 334 262" stroke="#22252C" stroke-width="40" stroke-linecap="round"/>
+            <path d="M335 258 339 236" stroke="#E9B98F" stroke-width="24" stroke-linecap="round"/>
+            <g fill="#F2C9A0">
+              <rect x="318" y="194" width="46" height="50" rx="19"/>
+              <rect x="319" y="166" width="11" height="40" rx="5.5"/>
+              <rect x="331" y="158" width="11" height="46" rx="5.5"/>
+              <rect x="343" y="161" width="11" height="43" rx="5.5"/>
+              <rect x="355" y="171" width="10" height="34" rx="5"/>
+              <rect x="296" y="208" width="34" height="12" rx="6" transform="rotate(-38 316 214)"/>
+            </g>
+          </g>
+        </svg>
+      </span>
       <span class="splash-name" data-bind="name"></span>
       <span class="splash-tagline" data-bind="tagline"></span>
       <span class="splash-load"><i></i></span>
@@ -46,7 +95,7 @@
     <div class="nav-shell">
       <nav class="nav-bar" aria-label="Principal">
         <a href="#inicio" class="brand" aria-label="Inicio">
-          <span class="brand-mark" data-bind="initials"></span>
+          <span class="brand-mark" id="brand-mark" aria-hidden="true"></span>
           <span class="brand-name" data-bind="name"></span>
         </a>
 
@@ -59,6 +108,10 @@
         </ul>
 
         <div class="nav-end">
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Modo oscuro">
+            <span class="theme-icon theme-moon" data-icon="moon"></span>
+            <span class="theme-icon theme-sun" data-icon="sun"></span>
+          </button>
           <a href="#contacto" class="cta cta-sm nav-cta">
             <span class="cta-fill" aria-hidden="true"></span>
             <span class="cta-labels"><span class="cta-label cta-rest">Hablemos</span><span class="cta-label cta-hover" aria-hidden="true">Escríbeme</span></span>
@@ -255,7 +308,7 @@
       </div>
 
       <footer class="footer container">
-        <p>© <span id="year"></span> <span data-bind="name"></span>. Hecho a mano con HTML, CSS y JavaScript.</p>
+        <p>© <span id="year"></span> <span data-bind="name"></span>.</p>
         <a href="#inicio" class="to-top">Volver arriba <span data-icon="arrowUp"></span></a>
       </footer>
     </section>

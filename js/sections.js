@@ -15,6 +15,8 @@
   $$('[data-icon]').forEach(el => {
     el.innerHTML = I[el.dataset.icon] || ''
   })
+  // Logo de la barra: el mismo avatar que el widget del móvil (o las iniciales si no hay foto)
+  $('#brand-mark').innerHTML = PF.avatar('brand-avatar')
   document.title = `${P.name} — ${P.role}`
   $('#year').textContent = new Date().getFullYear()
 
@@ -60,6 +62,48 @@
     { rootMargin: '-45% 0px -50% 0px' }
   )
   ;['inicio', 'stack', 'proyectos', 'contacto'].forEach(id => activeObserver.observe(document.getElementById(id)))
+
+  // Modo claro / oscuro. El tema inicial lo pone el <head> antes de pintar
+  const root = document.documentElement
+  const themeBtn = $('#theme-toggle')
+  const themeMeta = $('meta[name="theme-color"]')
+  const isDark = () => root.dataset.theme === 'dark'
+  const syncThemeBtn = () => {
+    themeBtn.setAttribute('aria-pressed', String(isDark()))
+    themeBtn.title = isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+  }
+  const applyTheme = dark => {
+    root.dataset.theme = dark ? 'dark' : 'light'
+    themeMeta.content = dark ? '#0E1013' : '#F4F0E8'
+    syncThemeBtn()
+  }
+  syncThemeBtn()
+  themeBtn.addEventListener('click', () => {
+    const dark = !isDark()
+    try {
+      localStorage.setItem('theme', dark ? 'dark' : 'light')
+    } catch (e) {}
+    if (!document.startViewTransition || PF.reduced()) return applyTheme(dark)
+    // El tema nuevo se abre en un círculo que sale del botón
+    const r = themeBtn.getBoundingClientRect()
+    const x = r.left + r.width / 2
+    const y = r.top + r.height / 2
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+    document.startViewTransition(() => applyTheme(dark)).ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: 'cubic-bezier(.65, 0, .35, 1)', pseudoElement: '::view-transition-new(root)' }
+      )
+    })
+  })
+  // Si nunca se ha pulsado el botón, sigue al sistema cuando este cambia
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    let saved = null
+    try {
+      saved = localStorage.getItem('theme')
+    } catch (err) {}
+    if (!saved) applyTheme(e.matches)
+  })
 
   // Menú móvil
   const toggle = $('#nav-toggle')

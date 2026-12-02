@@ -8,7 +8,11 @@
   initial-value: 170%;
 }
 
-:root {
+:root,
+.screen {
+  /* Paleta clara. La oscura está en dark.css; la pantalla del móvil del hero
+     (.screen) se queda siempre con esta, como un dispositivo de verdad */
+  color-scheme: light;
   --page: #F4F0E8;
   --panel: #F8F5EE;
   --card: #FFFFFF;
@@ -17,13 +21,23 @@
   --line: rgba(20, 22, 27, 0.08);
   --accent: #F6B51E;
   --accent-soft: #FDEFC8;
+  /* Los mismos colores en canales, para usarlos con transparencia: rgb(var(--ink-rgb) / .5) */
+  --ink-rgb: 20 22 27;
+  --panel-rgb: 248 245 238;
+  --card-rgb: 255 255 255;
+  /* Texto sobre fondo de tinta y sobre el amarillo; fondo que siempre es oscuro (contacto) */
+  --on-ink: #FFFFFF;
+  --on-accent: #14161B;
+  --night: #14161B;
 
   /* Suelos de las salas de la oficina del hero */
   --floor-ideas: #FAEDCB;
   --floor-prod: #DCE5E9;
   --floor-test: #E1E6D3;
   --floor-proj: #EFE8DC;
+}
 
+:root {
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   --font-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -65,7 +79,7 @@ h1, h2, h3, h4, h5, h6, p, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 input, textarea { font: inherit; color: inherit; }
 
-::selection { background: var(--accent); color: var(--ink); }
+::selection { background: var(--accent); color: var(--on-accent); }
 
 :where(a, button, input, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--ink);
@@ -84,7 +98,7 @@ input, textarea { font: inherit; color: inherit; }
 .skip-link {
   position: fixed; top: 12px; left: 12px; z-index: 100;
   padding: 10px 16px; border-radius: 10px;
-  background: var(--ink); color: #fff; font-weight: 600;
+  background: var(--ink); color: var(--on-ink); font-weight: 600;
   transform: translateY(-160%);
   transition: transform .3s var(--ease);
 }
@@ -111,8 +125,13 @@ section[id] { scroll-margin-top: 84px; }
 
 /* ---------- Frase rotatoria (palabra a palabra) ---------- */
 .phrase { display: inline-flex; flex-wrap: nowrap; gap: 0 .26em; white-space: nowrap; }
-.phrase .w { display: inline-block; }
-.phrase .w-in { animation: word-in .75s var(--ease) calc(.15s + var(--i) * .09s) both; }
+/* Con el espaciado negativo de los títulos, la última letra (el punto) dibuja un poco más allá de
+   su caja, y lo que recorta (la línea del título con overflow: hidden, el blur de la animación,
+   la sombra) se lo comía. Un pequeño relleno a la derecha deja sitio para ese trocito */
+.phrase { padding-right: .12em; }
+.phrase .w { display: inline-block; padding-right: .1em; margin-right: -.1em; }
+/* backwards (no both): al acabar no se queda el filter: blur(0), que recortaba el punto final */
+.phrase .w-in { animation: word-in .75s var(--ease) calc(.15s + var(--i) * .09s) backwards; }
 .phrase .w-out { animation: word-out .4s cubic-bezier(.4, 0, 1, 1) calc(var(--i) * .05s) forwards; }
 
 @keyframes word-in {
@@ -137,7 +156,7 @@ section[id] { scroll-margin-top: 84px; }
   padding: 0 6px 0 22px;
   border-radius: 15px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   font-weight: 600;
   font-size: 15.5px;
   overflow: hidden;
@@ -165,12 +184,12 @@ section[id] { scroll-margin-top: 84px; }
   display: grid; place-items: center;
   width: var(--tile); height: var(--tile);
   border-radius: 10px;
-  color: var(--ink);
+  color: var(--on-accent);
 }
 .cta-tile svg { width: 18px; height: 18px; stroke-width: 2.4; transition: transform .55s var(--ease); }
 
 @media (hover: hover) {
-  .cta:hover { color: var(--ink); }
+  .cta:hover { color: var(--on-accent); }
   .cta:hover .cta-fill { width: calc(100% - (var(--h) - var(--tile))); }
   .cta:hover .cta-rest { transform: translateY(-115%); }
   .cta:hover .cta-hover { transform: none; }
@@ -185,15 +204,15 @@ section[id] { scroll-margin-top: 84px; }
   height: 54px;
   padding: 0 22px;
   border-radius: 15px;
-  border: 1px solid rgba(20, 22, 27, .14);
-  background: rgba(255, 255, 255, .55);
+  border: 1px solid rgb(var(--ink-rgb) / .14);
+  background: rgb(var(--card-rgb) / .55);
   backdrop-filter: blur(6px);
   font-weight: 600;
   font-size: 15.5px;
   transition: background .25s, border-color .25s, transform .2s var(--ease);
 }
 .ghost svg { width: 18px; height: 18px; }
-.ghost:hover { background: #fff; border-color: rgba(20, 22, 27, .3); }
+.ghost:hover { background: var(--card); border-color: rgb(var(--ink-rgb) / .3); }
 .ghost:active { transform: scale(.98); }
 
 /* ---------- Navegación ---------- */
@@ -220,26 +239,43 @@ section[id] { scroll-margin-top: 84px; }
   transition: background .35s, box-shadow .35s, border-color .35s, backdrop-filter .35s;
 }
 .nav[data-scrolled='true'] .nav-bar {
-  background: rgba(248, 245, 238, .78);
+  background: rgb(var(--panel-rgb) / .78);
   -webkit-backdrop-filter: saturate(1.6) blur(14px);
   backdrop-filter: saturate(1.6) blur(14px);
   border-color: var(--line);
   box-shadow: 0 12px 32px -20px rgba(20, 22, 27, .4);
 }
 
-.brand { display: flex; align-items: center; gap: 10px; border-radius: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; border-radius: 10px; }
+.brand-mark { flex: none; }
+/* Logo: el avatar del móvil, redondo y con un aro como el del widget */
 .brand-mark {
   display: grid; place-items: center;
-  width: 32px; height: 32px;
-  border-radius: 9px;
-  background: var(--accent);
+  width: 36px; height: 36px;
+  border-radius: 50%;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 13px;
   letter-spacing: -.02em;
-  box-shadow: inset 0 0 0 1px rgba(20, 22, 27, .08);
+  box-shadow: 0 0 0 2px var(--card), 0 0 0 3px var(--line), 0 4px 10px -4px rgba(20, 22, 27, .35);
+  transition: transform .4s var(--ease);
 }
-.brand-name { font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: -.03em; }
+.brand-avatar { width: 100%; height: 100%; }
+.brand:hover .brand-mark { transform: rotate(-8deg) scale(1.06); }
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -.03em;
+  /* Siempre en una línea: en pantallas muy estrechas se recorta con "…" */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 420px) {
+  .nav-bar { gap: 10px; }
+  .brand-name { font-size: 16.5px; }
+}
 
 .nav-links {
   position: absolute;
@@ -258,7 +294,7 @@ section[id] { scroll-margin-top: 84px; }
   border-radius: 10px;
   font-size: 14.5px;
   font-weight: 500;
-  color: rgba(20, 22, 27, .6);
+  color: rgb(var(--ink-rgb) / .6);
   transition: color .2s;
 }
 .nav-links a:hover, .nav-links a.is-active { color: var(--ink); }
@@ -278,7 +314,7 @@ section[id] { scroll-margin-top: 84px; }
   top: 0; left: 0;
   height: 100%;
   border-radius: 10px;
-  background: rgba(20, 22, 27, .06);
+  background: rgb(var(--ink-rgb) / .06);
   opacity: 0;
   pointer-events: none;
   transition: transform .4s var(--ease), width .4s var(--ease), opacity .25s;
@@ -287,13 +323,36 @@ section[id] { scroll-margin-top: 84px; }
 .nav-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .nav-cta { display: none; }
 
+/* Botón de modo claro / oscuro: la luna se va girando y entra el sol (y al revés) */
+.theme-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgb(var(--ink-rgb) / .12);
+  overflow: hidden;
+  transition: background .25s, border-color .25s;
+}
+.theme-toggle:hover { background: rgb(var(--ink-rgb) / .06); border-color: rgb(var(--ink-rgb) / .22); }
+.theme-icon {
+  grid-area: 1 / 1;
+  display: grid;
+  transition: transform .5s var(--ease), opacity .3s;
+}
+.theme-icon svg { width: 19px; height: 19px; }
+.theme-sun { opacity: 0; transform: translateY(120%) rotate(-90deg); }
+[data-theme='dark'] .theme-moon { opacity: 0; transform: translateY(-120%) rotate(90deg); }
+[data-theme='dark'] .theme-sun { opacity: 1; transform: none; color: var(--accent); }
+
 .nav-toggle {
   position: relative;
   display: grid;
   place-items: center;
   width: 44px; height: 44px;
   border-radius: 12px;
-  border: 1px solid rgba(20, 22, 27, .12);
+  border: 1px solid rgb(var(--ink-rgb) / .12);
 }
 .nav-toggle span {
   position: absolute;
@@ -375,7 +434,7 @@ section[id] { scroll-margin-top: 84px; }
 .section-lede {
   margin-top: 18px;
   max-width: 34rem;
-  color: rgba(20, 22, 27, .65);
+  color: rgb(var(--ink-rgb) / .65);
   font-size: 17px;
   line-height: 1.6;
 }
@@ -401,7 +460,7 @@ section[id] { scroll-margin-top: 84px; }
   padding: 12px 18px 12px 14px;
   border-radius: 14px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   font-size: 14.5px;
   font-weight: 500;
   box-shadow: 0 18px 40px -16px rgba(20, 22, 27, .55);

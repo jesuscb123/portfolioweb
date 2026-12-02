@@ -155,7 +155,11 @@
 .ac-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 
 /* Inicio */
-.ac-citas-card { display: flex; align-items: center; gap: 10px; }
+.ac-citas-card { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* En el móvil más estrecho el botón baja a su propia línea en vez de aplastar el texto */
+.ac-citas-card .ac-grow { flex: 1 1 124px; }
+.ac-citas-card .ac-round { flex: none; }
+.ac-citas-card .ac-pill { margin-left: auto; }
 .ac-round { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .25); }
 .ac-round svg { width: 22px; height: 22px; }
 .ac-citas-card b { font-size: 15px; font-weight: 500; }

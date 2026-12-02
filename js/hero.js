@@ -40,7 +40,9 @@
   $('#hero-tech').innerHTML = tech
     .map(
       (t, i) =>
-        `<span class="tech-dot" title="${esc(t.name)}" style="background:${t.color};color:${t.text};z-index:${tech.length - i}">${esc(t.abbr)}</span>`
+        t.logo
+          ? `<span class="tech-dot is-logo" title="${esc(t.name)}" style="z-index:${tech.length - i}"><img src="${esc(t.logo)}" alt="" width="20" height="20" decoding="async"></span>`
+          : `<span class="tech-dot" title="${esc(t.name)}" style="background:${t.color};color:${t.text};z-index:${tech.length - i}">${esc(t.abbr)}</span>`
     )
     .join('')
   $('#hero-tech').setAttribute('aria-label', `Tecnologías principales: ${tech.map(t => t.name).join(', ')}`)
@@ -526,10 +528,10 @@
 
     plan.innerHTML = `<svg viewBox="0 0 ${W} ${H + OVER}" width="${W}" height="${H + OVER}" fill="none">
       <defs>
-        <pattern id="o-grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" stroke="#14161B" stroke-opacity=".05"/></pattern>
-        <pattern id="o-dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r=".9" fill="#14161B" fill-opacity=".12"/></pattern>
-        <pattern id="o-tiles" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#fff" stroke-opacity=".75"/></pattern>
-        <pattern id="o-planks" width="64" height="24" patternUnits="userSpaceOnUse"><path d="M0 12H64M0 24H64M0 0V12M32 12V24" stroke="#14161B" stroke-opacity=".06"/></pattern>
+        <pattern id="o-grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0V44" style="stroke:var(--ink)" stroke-opacity=".05"/></pattern>
+        <pattern id="o-dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r=".9" style="fill:var(--ink)" fill-opacity=".12"/></pattern>
+        <pattern id="o-tiles" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" style="stroke:rgb(var(--card-rgb))" stroke-opacity=".75"/></pattern>
+        <pattern id="o-planks" width="64" height="24" patternUnits="userSpaceOnUse"><path d="M0 12H64M0 24H64M0 0V12M32 12V24" style="stroke:var(--ink)" stroke-opacity=".06"/></pattern>
       </defs>
       <rect width="${W}" height="${H + OVER}" fill="url(#o-grid)"/>
       ${floors}

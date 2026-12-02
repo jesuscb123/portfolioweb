@@ -238,7 +238,8 @@
           .join('')}</ul>`
     }
     const e = edu[c.i]
-    return `<p class="es-k">Lo que he aprendido</p>
+    return `${e.summary ? `<p class="es-sum">${esc(e.summary)}</p>` : ''}
+      <p class="es-k">Lo que he aprendido</p>
       <ul class="es-list">${(e.learned || [])
         .map(
           item => `<li>${glyph(item)}<span class="es-item"><b>${esc(item.title)}</b>${
