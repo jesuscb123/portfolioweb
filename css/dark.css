@@ -24,7 +24,7 @@
   --floor-proj: #252019;
 }
 
-/* Cambio de tema: el nuevo se abre en círculo desde el botón (ver sections.js) */
+/* Cambio de tema: el nuevo se abre en círculo desde el botón (ver js/features/page/theme-toggle.js) */
 ::view-transition-old(root),
 ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 

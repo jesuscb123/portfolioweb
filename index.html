@@ -320,13 +320,89 @@
   <div class="preview" id="preview" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Scripts por capas (ver js/core/namespace.js). El orden importa: cada archivo
+       solo usa lo que se ha cargado antes. js/main.js lo arranca todo al final -->
+
+  <!-- Datos: lo único que hay que editar para cambiar el contenido -->
   <script defer src="js/data.js"></script>
-  <script defer src="js/icons.js"></script>
-  <script defer src="js/utils.js"></script>
-  <script defer src="js/sections.js"></script>
-  <script defer src="js/stack.js"></script>
-  <script defer src="js/tfg-app.js"></script>
-  <script defer src="js/phone.js"></script>
-  <script defer src="js/hero.js"></script>
+
+  <!-- Core: utilidades genéricas -->
+  <script defer src="js/core/namespace.js"></script>
+  <script defer src="js/core/dom.js"></script>
+  <script defer src="js/core/env.js"></script>
+  <script defer src="js/core/math.js"></script>
+  <script defer src="js/core/format.js"></script>
+  <script defer src="js/core/timing.js"></script>
+  <script defer src="js/core/events.js"></script>
+
+  <!-- Servicios: navegador y exterior -->
+  <script defer src="js/services/validation.js"></script>
+  <script defer src="js/services/message-service.js"></script>
+  <script defer src="js/services/clipboard.js"></script>
+  <script defer src="js/services/sound.js"></script>
+  <script defer src="js/services/theme-store.js"></script>
+
+  <!-- Dominio: reglas sobre los datos -->
+  <script defer src="js/domain/portfolio.js"></script>
+
+  <!-- UI: componentes reutilizables -->
+  <script defer src="js/ui/icons.js"></script>
+  <script defer src="js/ui/media.js"></script>
+  <script defer src="js/ui/word-rotator.js"></script>
+  <script defer src="js/ui/toast.js"></script>
+  <script defer src="js/ui/sent-fx.js"></script>
+  <script defer src="js/ui/scroll.js"></script>
+  <script defer src="js/ui/reveal.js"></script>
+
+  <!-- Features: cada parte de la página -->
+  <script defer src="js/features/page/bindings.js"></script>
+  <script defer src="js/features/page/navigation.js"></script>
+  <script defer src="js/features/page/theme-toggle.js"></script>
+  <script defer src="js/features/page/mobile-menu.js"></script>
+
+  <script defer src="js/features/projects/project-list.js"></script>
+  <script defer src="js/features/projects/project-preview.js"></script>
+
+  <script defer src="js/features/contact/contact-info.js"></script>
+  <script defer src="js/features/contact/contact-form.js"></script>
+
+  <script defer src="js/features/stack/network.js"></script>
+  <script defer src="js/features/stack/education.js"></script>
+  <script defer src="js/features/stack/stack.js"></script>
+
+  <script defer src="js/features/native-apps/registry.js"></script>
+  <script defer src="js/features/tfg-app/dates.js"></script>
+  <script defer src="js/features/tfg-app/demo-data.js"></script>
+  <script defer src="js/features/tfg-app/screens.js"></script>
+  <script defer src="js/features/tfg-app/actions.js"></script>
+  <script defer src="js/features/tfg-app/app.js"></script>
+
+  <script defer src="js/features/phone/app-ui.js"></script>
+  <script defer src="js/features/phone/catalog.js"></script>
+  <script defer src="js/features/phone/desktop.js"></script>
+  <script defer src="js/features/phone/apps/web.js"></script>
+  <script defer src="js/features/phone/apps/project.js"></script>
+  <script defer src="js/features/phone/apps/about.js"></script>
+  <script defer src="js/features/phone/apps/terminal.js"></script>
+  <script defer src="js/features/phone/apps/mail.js"></script>
+  <script defer src="js/features/phone/apps/search.js"></script>
+  <script defer src="js/features/phone/apps/native.js"></script>
+  <script defer src="js/features/phone/window-manager.js"></script>
+  <script defer src="js/features/phone/tilt.js"></script>
+  <script defer src="js/features/phone/phone.js"></script>
+
+  <script defer src="js/features/hero/hero-text.js"></script>
+  <script defer src="js/features/hero/office/config.js"></script>
+  <script defer src="js/features/hero/office/furniture.js"></script>
+  <script defer src="js/features/hero/office/rooms.js"></script>
+  <script defer src="js/features/hero/office/actors.js"></script>
+  <script defer src="js/features/hero/office/behaviors.js"></script>
+  <script defer src="js/features/hero/office/builder.js"></script>
+  <script defer src="js/features/hero/office/office.js"></script>
+  <script defer src="js/features/hero/splash.js"></script>
+  <script defer src="js/features/hero/hero.js"></script>
+
+  <!-- Arranque -->
+  <script defer src="js/main.js"></script>
 </body>
 </html>

@@ -492,7 +492,7 @@ section[id] { scroll-margin-top: 84px; }
   to { transform: scale(1.5); opacity: 0; }
 }
 
-/* ---------- Animación de "mensaje enviado" (PF.sentFX) ---------- */
+/* ---------- Animación de "mensaje enviado" (PF.ui.sentFX, js/ui/sent-fx.js) ---------- */
 .sent-fx {
   --sf-bg: rgba(20, 22, 27, .94);
   --sf-ink: #fff;
