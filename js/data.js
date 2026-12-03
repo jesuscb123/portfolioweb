@@ -24,8 +24,9 @@ window.PORTFOLIO = {
     lookingFor: 'Busco trabajo presencial en Cádiz o en remoto.'
   },
 
-  // Segunda línea del titular (en color). Mantenlas cortas: 16 caracteres como máximo
-  phrases: ['Construyo APIs.', 'Desarrollo apps.', 'Lanzo productos.', 'Automatizo todo.'],
+  // Segunda línea del titular (en color). No se parten en líneas: si alguna es más larga que
+  // "Inteligencia artificial.", baja el `cqi` del font-size de .hero-title (css/hero.css)
+  phrases: ['Construyo APIs.', 'Desarrollo apps.', 'Lanzo productos.', 'Inteligencia artificial.'],
 
   // El ticker "LIVE" del hero
   tickerPrefix: 'Ahora mismo',
