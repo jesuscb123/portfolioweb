@@ -103,7 +103,19 @@
     }
 
     /* ---------- Diálogo ---------- */
+    // El foco se pone un instante después de abrir. Si el diálogo se cierra (o se
+    // abre otro) antes de ese instante, hay que cancelarlo: la caja ya no existe.
+    let dialogFocusTimer
+    const cancelDialogFocus = () => clearTimeout(dialogFocusTimer)
+
+    /** Pone el foco en el primer campo del diálogo (o en su botón principal). */
+    const focusDialog = () => {
+      const target = dialogEl.querySelector('input, textarea') || dialogEl.querySelector('[data-d="ok"]')
+      if (target) target.focus({ preventScroll: true })
+    }
+
     const closeDialog = () => {
+      cancelDialogFocus()
       dialogEl.hidden = true
       dialogEl.innerHTML = ''
     }
@@ -124,11 +136,8 @@
           if (!keepOpen) closeDialog()
         }
       }
-      // Foco en el primer campo (o en el botón principal)
-      setTimeout(
-        () => (dialogEl.querySelector('input, textarea') || dialogEl.querySelector('[data-d="ok"]')).focus({ preventScroll: true }),
-        DIALOG_FOCUS_MS
-      )
+      cancelDialogFocus()
+      dialogFocusTimer = setTimeout(focusDialog, DIALOG_FOCUS_MS)
     }
 
     /* ---------- Menú lateral ---------- */
