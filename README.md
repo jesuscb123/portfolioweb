@@ -8,7 +8,7 @@ Todo el texto sale de [`js/data.js`](js/data.js): perfil, frases del hero, stack
 
 - **Foto de perfil:** guarda tu imagen en `assets/` y cambia `photo` en `profile`.
 - **Proyectos:** cada proyecto es una app en el escritorio Android del móvil y una fila en la sección Proyectos. Para añadir uno, copia un bloque de `projects` y cambia sus datos.
-- **TFG (Acompáñame):** se abre en el móvil como una app interactiva reconstruida en [`js/tfg-app.js`](js/tfg-app.js) y [`css/tfg-app.css`](css/tfg-app.css), con las capturas reales en `assets/tfg/`. Sus datos (citas, notas, chat…) son de demostración y se reinician al recargar la página.
+- **TFG (Acompáñame):** se abre en el móvil como una app interactiva reconstruida en [`js/features/tfg-app/`](js/features/tfg-app/) y [`css/tfg-app.css`](css/tfg-app.css), con las capturas reales en `assets/tfg/`. Sus datos (citas, notas, chat…) son de demostración y se reinician al recargar la página.
 - **Experiencia (opcional):** añade `years` y `level` a cada tecnología del stack, o `years` en `profile`, si quieres mostrarlos.
 
 ## Formularios de contacto (Formspree)
@@ -20,7 +20,7 @@ El formulario de la sección Contacto y la app Correo del móvil envían el mens
 3. Pégalo en `formspree` dentro de [`js/data.js`](js/data.js).
 4. Envía un primer mensaje de prueba desde la web publicada y confirma el correo de verificación que te manda Formspree.
 
-Los campos de email solo aceptan direcciones con formato válido (`nombre@dominio.com`). La comprobación está en `PF.EMAIL_RE`, en [`js/utils.js`](js/utils.js). Mientras `formspree` esté vacío, los formularios avisan de que todavía no están activos.
+Los campos de email solo aceptan direcciones con formato válido (`nombre@dominio.com`). La comprobación está en `PF.services.validation.EMAIL_RE`, en [`js/services/validation.js`](js/services/validation.js). Mientras `formspree` esté vacío, los formularios avisan de que todavía no están activos.
 
 ## Ver una web en vivo dentro del móvil
 
@@ -48,6 +48,22 @@ Para permitirlo **solo** desde tu portfolio (y seguir protegida frente al resto)
 3. Recarga nginx (`sudo nginx -t && sudo systemctl reload nginx`) y pon `embed: true` en el proyecto.
 
 Nota: abriendo `index.html` directamente desde el disco (`file://`) el iframe seguirá bloqueado, porque esa dirección no coincide con el dominio permitido. Pruébalo una vez publicado.
+
+## Cómo está organizado el código
+
+Sin frameworks ni compilación: scripts normales cargados con `defer` en `index.html` (así también funciona abriendo el archivo desde el disco). Todo cuelga de un único objeto global, `window.PF`, repartido en capas. Cada capa solo usa las que tiene por encima:
+
+| Carpeta | Qué contiene |
+| --- | --- |
+| `js/data.js` | El contenido editable (`PF.data`). |
+| `js/core/` | Utilidades genéricas sin conocimiento de la web: DOM, entorno, matemáticas, formato, temporizadores, eventos. |
+| `js/services/` | Acceso al exterior: envío con Formspree, portapapeles, sonido, tema guardado, validación. |
+| `js/domain/` | Consultas sobre los datos del portfolio (tecnologías, proyectos, redes). |
+| `js/ui/` | Piezas visuales reutilizables: iconos, avisos, scroll, revelado… |
+| `js/features/` | Cada sección de la página (hero, proyectos, stack, contacto, móvil, app del TFG), con un `init` o `mount`. |
+| `js/main.js` | Arranque: llama a los `init` en orden. |
+
+Para añadir un tipo de app nuevo al móvil basta con registrarlo en `PF.features.phone.kinds`; para una app nativa propia, en `PF.features.nativeApps.register(...)`. No hace falta tocar el gestor de ventanas.
 
 ## Publicar con GitHub Pages
 
