@@ -13,7 +13,7 @@ window.PORTFOLIO = {
     city: 'Cádiz',
     // Tu foto de perfil: guarda tu imagen en /assets y cambia la ruta (p. ej. 'assets/profile.jpg')
     photo: 'assets/profile.svg',
-    tagline: 'Portfolio de desarrollo',
+    tagline: '¡Bienvenido!',
     lede:
       'Desarrollador de software en Cádiz. Trabajo con Java, Kotlin, Python, PHP, HTML, CSS y JavaScript, construyo APIs con Spring Boot y FastAPI y llevo proyectos hasta producción. Busco mi próximo puesto, presencial o en remoto.',
     email: 'jesuscondebarba@gmail.com',
