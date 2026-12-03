@@ -126,11 +126,19 @@ window.PORTFOLIO = {
     }
   ],
 
-  /* Certificados. Cuando tengas las imágenes, guárdalas en /assets y pon la ruta en image
-     (p. ej. 'assets/certs/ia-1.jpg'); también puedes cambiar el título por el nombre exacto */
+  /* Certificados. title → nombre que sale en la lista; area → título de la tarjeta que los agrupa;
+     image → ruta de la imagen en /assets/certificated (al pulsarlo se abre en grande) */
   certifications: [
-    { title: 'Certificado de Inteligencia Artificial', area: 'IA', image: '' },
-    { title: 'Certificado de Inteligencia Artificial', area: 'IA', image: '' }
+    {
+      title: 'Desarrollo con IA: de 0 a Producción · BIG school',
+      area: 'Inteligencia Artificial',
+      image: 'assets/certificated/certificado.jpg'
+    },
+    {
+      title: 'Desarrollo seguro asistido por IA · IES Rafael Alberti',
+      area: 'Inteligencia Artificial',
+      image: 'assets/certificated/certificado-desarrollo-seguro-ia.jpg'
+    }
   ],
 
 

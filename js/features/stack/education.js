@@ -12,8 +12,10 @@
     cert: { cls: 'is-cert', label: 'Certificados', color: '#2E86AB' }
   }
 
-  /** Área común de los certificados para el título de su tarjeta: 'Certificado de IA' → 'IA'. */
-  const certificationArea = certs => [...new Set(certs.map(c => c.title.replace(/^Certificados? (de |en )?/i, '')))].join(' · ')
+  /** Área común de los certificados para el título de su tarjeta: su campo area o, si no tiene,
+      el título sin el prefijo ('Certificado de IA' → 'IA'). */
+  const certificationArea = certs =>
+    [...new Set(certs.map(c => c.area || c.title.replace(/^Certificados? (de |en )?/i, '')))].join(' · ')
 
   /** Una tarjeta por estudio y, si hay certificados, una más que los agrupa. */
   const buildCards = (education, certs) => [
