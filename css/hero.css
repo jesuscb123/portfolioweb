@@ -1025,6 +1025,12 @@
 
 /* Correo */
 .mail-send { color: #1A73E8; }
+.mail-send:disabled { opacity: .45; cursor: progress; }
+.mail-send.is-sending svg { animation: mail-fly .9s ease-in-out infinite; }
+@keyframes mail-fly { 50% { transform: translate(2px, -2px); opacity: .5; } }
+.mrow.is-invalid { box-shadow: inset 0 -2px 0 #D93025; }
+.mrow.is-invalid span { color: #D93025; }
+.mail-form textarea.is-invalid::placeholder { color: #D93025; }
 .mail-form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .mrow { flex: none; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-bottom: 1px solid #EEE; }
 .mrow span { width: 44px; font-size: 12.5px; color: #5F6368; }
@@ -1143,6 +1149,7 @@
   pointer-events: none;
   transition: transform .3s var(--ease), opacity .25s;
 }
+.an-toast.is-long { white-space: normal; border-radius: 14px; line-height: 1.4; }
 .an-toast.is-on { transform: translate(-50%, 0); opacity: 1; }
 
 /* Notificación emergente (pista de "toca las apps") */
@@ -1187,6 +1194,7 @@
 .an-notif-body > span:last-child { font-size: 11px; color: rgba(31, 31, 31, .7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (prefers-reduced-motion: reduce) {
   .an-notif, .an-notif.is-on .an-notif-icon svg { transition: none; animation: none; }
+  .mail-send.is-sending svg { animation: none; }
 }
 
 /* Avatar */

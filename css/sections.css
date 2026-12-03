@@ -734,6 +734,9 @@ a.es-cert:hover { box-shadow: 0 0 0 1.5px var(--c); }
 .field input:focus, .field textarea:focus { outline: 0; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 2px var(--accent); }
 .field.is-invalid input, .field.is-invalid textarea { box-shadow: inset 0 0 0 2px #FF6B57; }
 .form-error { font-size: 13.5px; color: #FF8A7A; }
+.form-ok { font-size: 13.5px; color: #7BDCA0; }
+.form-trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.contact-form .cta:disabled { opacity: .65; cursor: progress; }
 
 .cta-accent { background: var(--accent); color: var(--on-accent); justify-self: start; }
 .cta-accent .cta-fill { background: #fff; }

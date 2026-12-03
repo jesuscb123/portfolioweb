@@ -291,16 +291,19 @@
             </div>
             <div class="field">
               <label for="f-email">Email</label>
-              <input id="f-email" name="email" type="email" autocomplete="email" placeholder="tu@email.com" required>
+              <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="tu@email.com" required>
             </div>
             <div class="field">
               <label for="f-msg">Mensaje</label>
               <textarea id="f-msg" name="message" rows="5" placeholder="Hola, tengo una idea…" required></textarea>
             </div>
+            <!-- Trampa para bots: las personas no ven este campo; si llega relleno, Formspree descarta el envío -->
+            <input class="form-trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
             <p class="form-error" id="form-error" role="alert" hidden></p>
+            <p class="form-ok" id="form-ok" role="status" hidden></p>
             <button class="cta cta-accent" type="submit">
               <span class="cta-fill" aria-hidden="true"></span>
-              <span class="cta-labels"><span class="cta-label cta-rest">Enviar mensaje</span><span class="cta-label cta-hover" aria-hidden="true">Abrir correo</span></span>
+              <span class="cta-labels"><span class="cta-label cta-rest">Enviar mensaje</span><span class="cta-label cta-hover" aria-hidden="true">Enviar ahora</span></span>
               <span class="cta-tile" aria-hidden="true" data-icon="send"></span>
             </button>
           </form>

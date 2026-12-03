@@ -11,6 +11,17 @@ Todo el texto sale de [`js/data.js`](js/data.js): perfil, frases del hero, stack
 - **TFG (Acompáñame):** se abre en el móvil como una app interactiva reconstruida en [`js/tfg-app.js`](js/tfg-app.js) y [`css/tfg-app.css`](css/tfg-app.css), con las capturas reales en `assets/tfg/`. Sus datos (citas, notas, chat…) son de demostración y se reinician al recargar la página.
 - **Experiencia (opcional):** añade `years` y `level` a cada tecnología del stack, o `years` en `profile`, si quieres mostrarlos.
 
+## Formularios de contacto (Formspree)
+
+El formulario de la sección Contacto y la app Correo del móvil envían el mensaje directamente con [Formspree](https://formspree.io), sin abrir ninguna app de correo, y avisan de si se ha enviado o ha fallado.
+
+1. Crea una cuenta en Formspree y un formulario nuevo (*New form*) con el correo donde quieres recibir los mensajes.
+2. Copia su endpoint, del tipo `https://formspree.io/f/abcdwxyz`.
+3. Pégalo en `formspree` dentro de [`js/data.js`](js/data.js).
+4. Envía un primer mensaje de prueba desde la web publicada y confirma el correo de verificación que te manda Formspree.
+
+Los campos de email solo aceptan direcciones con formato válido (`nombre@dominio.com`). La comprobación está en `PF.EMAIL_RE`, en [`js/utils.js`](js/utils.js). Mientras `formspree` esté vacío, los formularios avisan de que todavía no están activos.
+
 ## Ver una web en vivo dentro del móvil
 
 Si un proyecto tiene `url`, su app se abre como un navegador dentro del móvil. Hay dos modos:

@@ -192,6 +192,11 @@ window.PORTFOLIO = {
     }
   ],
 
+  /* Formularios de contacto (web y app Correo del móvil): se envían con Formspree, sin abrir
+     ninguna app de correo. Crea un formulario en https://formspree.io y pega aquí su endpoint,
+     con la forma 'https://formspree.io/f/abcdwxyz'. Si lo dejas vacío, el formulario avisa de que no está configurado */
+  formspree: 'https://formspree.io/f/xoewaqba',
+
   // Redes de contacto. id disponibles: github, linkedin, x, mail
   socials: [
     { id: 'github', label: 'GitHub', href: 'https://github.com/jesuscb123' },

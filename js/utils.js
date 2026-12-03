@@ -138,6 +138,46 @@
     target.scrollIntoView({ behavior: PF.reduced() ? 'auto' : 'smooth', block: 'start' })
   }
 
+  /* Email con formato válido: usuario@dominio.ext
+     usuario → letras, números y . _ % + - (sin espacios ni puntos al principio, al final o seguidos)
+     dominio → una o más partes separadas por puntos, que no empiezan ni acaban en guion
+     ext     → al menos dos letras */
+  PF.EMAIL_RE = /^[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/
+  PF.isEmail = value => PF.EMAIL_RE.test(String(value || '').trim())
+
+  /* Envía un mensaje con Formspree (D.formspree). Formspree usa el campo `email` como dirección de
+     respuesta y `_subject` como asunto. Devuelve { ok: true } o { ok: false, error: 'texto para el usuario' } */
+  PF.sendMessage = async fields => {
+    if (!D.formspree) {
+      console.warn('Formulario sin configurar: añade tu endpoint de Formspree en `formspree` (js/data.js)')
+      return { ok: false, error: `El formulario todavía no está activo. Mientras tanto, escríbeme a ${D.profile.email}.` }
+    }
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 15000)
+    try {
+      const res = await fetch(D.formspree, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify(fields),
+        signal: ctrl.signal
+      })
+      if (res.ok) return { ok: true }
+      const data = await res.json().catch(() => ({}))
+      console.warn('Formspree rechazó el envío', res.status, data)
+      if (res.status === 429) return { ok: false, error: 'Se han enviado demasiados mensajes seguidos. Prueba de nuevo en unos minutos.' }
+      return { ok: false, error: `No se ha podido enviar el mensaje (error ${res.status}). Inténtalo de nuevo en un rato.` }
+    } catch (e) {
+      return {
+        ok: false,
+        error: e.name === 'AbortError'
+          ? 'El envío ha tardado demasiado. Revisa tu conexión e inténtalo de nuevo.'
+          : 'No se ha podido conectar para enviar el mensaje. Revisa tu conexión e inténtalo de nuevo.'
+      }
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
   // Aviso flotante global
   let toastTimer
   PF.toast = message => {

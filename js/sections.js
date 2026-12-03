@@ -289,33 +289,66 @@
   $('#contact-phrase-sr').textContent = D.contactPhrases[0]
   PF.wordRotator($('#contact-phrase'), D.contactPhrases, { every: 3000, first: 3000 })
 
-  // Formulario: sin backend, abre el cliente de correo con el mensaje ya escrito
+  // Formulario: se envía con Formspree (PF.sendMessage) y avisa aquí mismo de si ha ido bien o no
   const form = $('#contact-form')
   const error = $('#form-error')
-  form.addEventListener('submit', e => {
+  const okMsg = $('#form-ok')
+  const sendBtn = $('button[type="submit"]', form)
+  const sendLabel = $('.cta-rest', sendBtn)
+  let sending = false
+  form.addEventListener('submit', async e => {
     e.preventDefault()
-    const fields = $$('input, textarea', form)
+    if (sending) return
+    okMsg.hidden = true
+    const fields = $$('.field input, .field textarea', form)
     let firstBad = null
     fields.forEach(f => {
-      const bad = !f.checkValidity() || !f.value.trim()
+      const bad = !f.value.trim() || (f.type === 'email' && !PF.isEmail(f.value))
       f.closest('.field').classList.toggle('is-invalid', bad)
       f.setAttribute('aria-invalid', String(bad))
       if (bad && !firstBad) firstBad = f
     })
     if (firstBad) {
-      error.textContent = firstBad.type === 'email' && firstBad.value ? 'Revisa el email, parece que falta algo.' : 'Completa todos los campos para enviar el mensaje.'
+      error.textContent =
+        firstBad.type === 'email' && firstBad.value.trim()
+          ? 'Ese email no tiene un formato válido. Escríbelo así: nombre@dominio.com'
+          : 'Completa todos los campos para enviar el mensaje.'
       error.hidden = false
       firstBad.focus()
       return
     }
     error.hidden = true
+
     const data = new FormData(form)
-    const subject = `Contacto desde tu portfolio — ${data.get('name')}`
-    const body = `${data.get('message')}\n\n— ${data.get('name')} (${data.get('email')})`
-    window.location.href = `mailto:${P.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    PF.toast('Abriendo tu correo…')
+    const name = data.get('name').trim()
+    sending = true
+    sendBtn.disabled = true
+    sendBtn.setAttribute('aria-busy', 'true')
+    sendLabel.textContent = 'Enviando…'
+    const res = await PF.sendMessage({
+      name,
+      email: data.get('email').trim(),
+      message: data.get('message').trim(),
+      _subject: `Portfolio · Mensaje de ${name}`,
+      origen: 'Formulario de contacto de la web',
+      _gotcha: data.get('_gotcha') || ''
+    })
+    sending = false
+    sendBtn.disabled = false
+    sendBtn.removeAttribute('aria-busy')
+    sendLabel.textContent = 'Enviar mensaje'
+
+    if (res.ok) {
+      form.reset()
+      okMsg.textContent = `¡Mensaje enviado! Gracias, ${name}. Te responderé lo antes posible.`
+      okMsg.hidden = false
+      PF.toast('Mensaje enviado')
+    } else {
+      error.textContent = res.error
+      error.hidden = false
+    }
   })
-  $$('input, textarea', form).forEach(f =>
+  $$('.field input, .field textarea', form).forEach(f =>
     f.addEventListener('input', () => {
       f.closest('.field').classList.remove('is-invalid')
       f.removeAttribute('aria-invalid')

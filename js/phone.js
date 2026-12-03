@@ -182,11 +182,12 @@
   }, document.documentElement.classList.contains('has-splash') ? 3600 : 1600)
 
   let toastTimer
-  const toast = msg => {
+  const toast = (msg, ms = 2000) => {
     toastEl.textContent = msg
+    toastEl.classList.toggle('is-long', msg.length > 38)
     toastEl.classList.add('is-on')
     clearTimeout(toastTimer)
-    toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), 2000)
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-on'), ms)
   }
 
   /* =====================================================================
@@ -285,7 +286,7 @@
     mail: () => `
       ${appBar('Redactar', `<button class="app-bar-btn mail-send" type="button" aria-label="Enviar">${I.send}</button>`)}
       <form class="mail-form">
-        <label class="mrow"><span>De</span><input type="email" name="from" placeholder="tu@email.com" autocomplete="email"></label>
+        <label class="mrow"><span>De</span><input type="email" name="from" inputmode="email" placeholder="tu@email.com" autocomplete="email" required></label>
         <label class="mrow"><span>Para</span><input type="text" value="${esc(P.email)}" readonly></label>
         <label class="mrow"><span>Asunto</span><input type="text" name="subject" placeholder="Oferta de empleo"></label>
         <textarea name="body" aria-label="Mensaje" placeholder="Hola ${esc(P.firstName)}, …"></textarea>
@@ -420,19 +421,60 @@
       })
     },
 
+    // Se envía con Formspree (PF.sendMessage): el aviso de abajo dice si ha llegado o si ha fallado
     mail: (a, el) => {
       const form = $('.mail-form', el)
-      $('.mail-send', el).addEventListener('click', () => {
-        const data = new FormData(form)
-        const body = `${data.get('body') || ''}${data.get('from') ? `\n\n— ${data.get('from')}` : ''}`
-        if (!String(data.get('body') || '').trim()) {
-          toast('Escribe un mensaje antes de enviar')
-          $('textarea', form).focus()
+      const btn = $('.mail-send', el)
+      const from = $('input[name="from"]', form)
+      const msg = $('textarea', form)
+      let sending = false
+      const mark = (input, bad) => {
+        input.closest('.mrow')?.classList.toggle('is-invalid', bad)
+        input.classList.toggle('is-invalid', bad)
+        input.setAttribute('aria-invalid', String(bad))
+      }
+      const send = async () => {
+        if (sending) return
+        const email = from.value.trim()
+        const body = msg.value.trim()
+        if (!PF.isEmail(email)) {
+          mark(from, true)
+          toast(email ? 'Ese email no es válido: nombre@dominio.com' : 'Escribe tu email en «De»', 2600)
+          from.focus()
           return
         }
-        window.location.href = `mailto:${P.email}?subject=${encodeURIComponent(data.get('subject') || 'Contacto desde tu portfolio')}&body=${encodeURIComponent(body)}`
-        toast('Abriendo tu correo…')
+        if (!body) {
+          mark(msg, true)
+          toast('Escribe un mensaje antes de enviar')
+          msg.focus()
+          return
+        }
+        sending = true
+        btn.disabled = true
+        btn.classList.add('is-sending')
+        toast('Enviando…', 15000)
+        const res = await PF.sendMessage({
+          email,
+          message: body,
+          _subject: `Portfolio · ${String(new FormData(form).get('subject') || '').trim() || 'Mensaje desde el móvil'}`,
+          origen: 'App Correo del móvil interactivo'
+        })
+        sending = false
+        btn.disabled = false
+        btn.classList.remove('is-sending')
+        if (res.ok) {
+          form.reset()
+          toast('✓ Mensaje enviado. ¡Gracias!', 2600)
+        } else {
+          toast(res.error, 4500)
+        }
+      }
+      btn.addEventListener('click', send)
+      form.addEventListener('submit', e => {
+        e.preventDefault()
+        send()
       })
+      ;[from, msg].forEach(f => f.addEventListener('input', () => mark(f, false)))
     },
 
     search: (a, el) => {
