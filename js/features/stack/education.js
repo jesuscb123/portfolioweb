@@ -75,11 +75,15 @@
     $('.edu-front', card).setAttribute('aria-expanded', open)
   }
 
-  /** Clic o toque: deja la tarjeta de debajo fuera (y recoge las demás). */
+  /** Con ratón las tarjetas se abren al pasar por encima (CSS, misma media query): ahí el clic
+      no debe dejar ninguna fija, o se quedaría abierta mientras se abren las demás. */
+  const opensOnHover = () => window.matchMedia('(hover: hover)').matches
+
+  /** Toque (sin ratón): deja la tarjeta de debajo fuera (y recoge las demás). */
   const bindToggles = container => {
     container.addEventListener('click', e => {
       const front = e.target.closest('.edu-front')
-      if (!front) return
+      if (!front || opensOnHover()) return
       const card = front.parentElement
       const open = !card.classList.contains('is-open')
       $$('.edu.is-open', container).forEach(c => c !== card && setOpen(c, false))
