@@ -492,6 +492,123 @@ section[id] { scroll-margin-top: 84px; }
   to { transform: scale(1.5); opacity: 0; }
 }
 
+/* ---------- Animación de "mensaje enviado" (PF.sentFX) ---------- */
+.sent-fx {
+  --sf-bg: rgba(20, 22, 27, .94);
+  --sf-ink: #fff;
+  --sf-sub: rgba(255, 255, 255, .7);
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px 20px 120px;
+  border-radius: inherit;
+  overflow: hidden;
+  background: var(--sf-bg);
+  backdrop-filter: blur(8px);
+  color: var(--sf-ink);
+  text-align: center;
+  cursor: pointer;
+  animation: sf-in .35s var(--ease) both;
+}
+/* En el móvil deja a la vista la barra de estado y la de navegación de Android */
+.sent-fx.is-light { --sf-bg: rgba(255, 255, 255, .96); --sf-ink: #1F1F1F; --sf-sub: #5F6368; inset: 32px 0 40px; border-radius: 0; padding-bottom: 110px; }
+.sent-fx.is-out { animation: sf-out .4s var(--ease) forwards; }
+.sf-badge {
+  position: relative;
+  width: 76px; height: 76px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: #34C26B;
+  box-shadow: 0 12px 30px -8px rgba(52, 194, 107, .6);
+  animation: sf-pop .55s cubic-bezier(.34, 1.56, .64, 1) .05s both;
+}
+.sf-badge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #34C26B;
+  animation: sf-ring .9s ease-out .35s both;
+}
+.sf-badge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sf-check {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: sf-draw .45s var(--ease) .35s forwards;
+}
+.sf-bit {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 7px; height: 11px;
+  margin: -5px 0 0 -3px;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0;
+  animation: sf-burst 1.1s cubic-bezier(.2, .8, .3, 1) calc(.45s + var(--d)) both;
+}
+.sf-bit:nth-child(3n) { border-radius: 50%; width: 8px; height: 8px; }
+.sf-title {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 800;
+  letter-spacing: -.01em;
+  animation: sf-up .5s var(--ease) .3s both;
+}
+.sf-text { max-width: 30ch; font-size: 14px; line-height: 1.45; color: var(--sf-sub); animation: sf-up .5s var(--ease) .4s both; }
+.is-light .sf-title { font-size: 19px; }
+.is-light .sf-text { font-size: 12.5px; }
+.sf-guy {
+  position: absolute;
+  bottom: -8px; left: 50%;
+  width: 120px;
+  overflow: visible;
+  animation: sf-rise .7s cubic-bezier(.34, 1.4, .64, 1) .45s both;
+}
+.is-light .sf-guy { width: 104px; }
+.sf-knuckle { fill: none; stroke: #C9946B; stroke-width: 1.8; stroke-linecap: round; }
+.sf-smile { fill: none; stroke: #14161B; stroke-width: 2.6; stroke-linecap: round; }
+.sf-arm {
+  transform-box: view-box;
+  transform-origin: 96px 106px;
+  animation: sf-thumb 1.3s cubic-bezier(.34, 1.56, .64, 1) .9s both;
+}
+.sf-head {
+  transform-box: view-box;
+  transform-origin: 60px 86px;
+  animation: sf-nod 1.2s ease-in-out 1.3s both;
+}
+@keyframes sf-in { from { opacity: 0; } }
+@keyframes sf-out { to { opacity: 0; transform: scale(.98); } }
+@keyframes sf-pop { from { transform: scale(0) rotate(-30deg); } }
+@keyframes sf-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes sf-draw { to { stroke-dashoffset: 0; } }
+@keyframes sf-up { from { opacity: 0; transform: translateY(8px); } }
+@keyframes sf-burst {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 24px)) rotate(var(--r)) scale(1); }
+}
+@keyframes sf-rise { from { transform: translate(-50%, 105%); } to { transform: translate(-50%, 0); } }
+/* El brazo sube desde abajo, enseña el pulgar y lo agita un poco */
+@keyframes sf-thumb {
+  0% { transform: rotate(150deg); }
+  45% { transform: rotate(0); }
+  60% { transform: rotate(-10deg); }
+  75% { transform: rotate(4deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes sf-nod { 30% { transform: rotate(-6deg); } 65% { transform: rotate(4deg); } }
+
 /* ---------- Menos movimiento ---------- */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

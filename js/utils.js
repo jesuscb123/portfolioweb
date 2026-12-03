@@ -178,6 +178,136 @@
     }
   }
 
+  /* ---------- Sonido de "enviado" ----------
+     Se genera con Web Audio (un «fush» de aire y un ding-ding), así que no hay archivos de audio.
+     El navegador solo deja sonar audio tras un gesto del usuario: llama a PF.audioUnlock() en el
+     propio clic de enviar, antes de esperar la respuesta, y luego a PF.playSent() */
+  let actx
+  PF.audioUnlock = () => {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)()
+      if (actx.state === 'suspended') actx.resume()
+    } catch {
+      actx = null
+    }
+  }
+  PF.playSent = () => {
+    PF.audioUnlock()
+    if (!actx) return
+    const t = actx.currentTime + 0.02
+    const out = actx.createGain()
+    out.gain.value = 0.22
+    out.connect(actx.destination)
+    const env = (g, at, peak, len) => {
+      g.gain.setValueAtTime(0.0001, at)
+      g.gain.exponentialRampToValueAtTime(peak, at + 0.012)
+      g.gain.exponentialRampToValueAtTime(0.0001, at + len)
+    }
+
+    // Fush: ruido que sube de tono, como un papel que sale volando
+    const len = 0.32
+    const buf = actx.createBuffer(1, Math.ceil(actx.sampleRate * len), actx.sampleRate)
+    const d = buf.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    const noise = actx.createBufferSource()
+    noise.buffer = buf
+    const band = actx.createBiquadFilter()
+    band.type = 'bandpass'
+    band.Q.value = 0.8
+    band.frequency.setValueAtTime(600, t)
+    band.frequency.exponentialRampToValueAtTime(5000, t + len)
+    const ng = actx.createGain()
+    ng.gain.setValueAtTime(0.0001, t)
+    ng.gain.exponentialRampToValueAtTime(0.45, t + 0.1)
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + len)
+    noise.connect(band).connect(ng).connect(out)
+    noise.start(t)
+    noise.stop(t + len)
+
+    // Ding-ding: dos notas que suben (La5 → Mi6), con un armónico suave
+    ;[[880, 0.26], [1318.5, 0.4]].forEach(([freq, at]) => {
+      const g = actx.createGain()
+      env(g, t + at, 0.55, 0.7)
+      g.connect(out)
+      ;[[freq, 1], [freq * 2, 0.18]].forEach(([fq, vol]) => {
+        const o = actx.createOscillator()
+        const v = actx.createGain()
+        o.type = 'sine'
+        o.frequency.value = fq
+        v.gain.value = vol
+        o.connect(v).connect(g)
+        o.start(t + at)
+        o.stop(t + at + 0.75)
+      })
+    })
+  }
+
+  /* ---------- Animación de "enviado" ----------
+     Cubre `host` con un tick verde que se dibuja, confeti y el avatar (el mismo dibujo
+     de assets/profile.svg, con un brazo) que sube y levanta el pulgar. Se cierra sola o al hacer clic.
+     theme: 'dark' (sección Contacto) o 'light' (app Correo del móvil).
+     announce: true si nadie más anuncia el envío a los lectores de pantalla */
+  PF.sentFX = (host, { title = '¡Mensaje enviado!', text = '', theme = 'dark', announce = false } = {}) => {
+    host.querySelector('.sent-fx')?.remove()
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative'
+    const COLORS = ['#F6B51E', '#2E86AB', '#E86A92', '#5BAA6E', '#7A5CC2', '#4FB3BF', '#E5734B']
+    const bits = Array.from({ length: 16 }, (_, k) => {
+      const ang = (k / 16) * Math.PI * 2 + (k % 2) * 0.2
+      const dist = 62 + (k % 4) * 16
+      return `<i class="sf-bit" style="--dx:${(Math.cos(ang) * dist).toFixed(1)}px;--dy:${(Math.sin(ang) * dist).toFixed(1)}px;--c:${COLORS[k % COLORS.length]};--r:${(k * 47) % 360}deg;--d:${(k % 3) * 40}ms"></i>`
+    }).join('')
+    const el = document.createElement('div')
+    el.className = `sent-fx is-${theme}`
+    if (announce) el.setAttribute('role', 'status')
+    else el.setAttribute('aria-hidden', 'true')
+    el.innerHTML = `
+      <div class="sf-badge">
+        ${bits}
+        <svg viewBox="0 0 52 52" aria-hidden="true"><path class="sf-check" d="M14 27 l8 8 l16 -17"/></svg>
+      </div>
+      <p class="sf-title">${PF.esc(title)}</p>
+      ${text ? `<p class="sf-text">${PF.esc(text)}</p>` : ''}
+      <svg class="sf-guy" viewBox="0 0 120 130" aria-hidden="true">
+        <defs>
+          <linearGradient id="sfg-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDEFC8"/><stop offset=".55" stop-color="#F6B51E"/><stop offset="1" stop-color="#E4572E"/></linearGradient>
+          <linearGradient id="sfg-shirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2D34"/><stop offset="1" stop-color="#14161B"/></linearGradient>
+        </defs>
+        <circle cx="60" cy="80" r="57" fill="url(#sfg-bg)"/>
+        <g transform="translate(60 58) scale(.33) translate(-200 -178)">
+          <path d="M60 400c8-78 64-122 140-122s132 44 140 122Z" fill="url(#sfg-shirt)"/>
+          <path d="M170 280h60l-30 40Z" fill="#F6B51E"/>
+          <rect x="176" y="232" width="48" height="52" rx="18" fill="#E9B98F"/>
+        </g>
+        <g class="sf-head"><g transform="translate(60 58) scale(.33) translate(-200 -178)">
+          <ellipse cx="200" cy="178" rx="70" ry="78" fill="#F2C9A0"/>
+          <path d="M128 168c-4-62 34-98 78-98 50 0 78 32 74 94-10-30-30-46-58-50-22 18-60 30-94 54Z" fill="#14161B"/>
+          <rect x="150" y="170" width="44" height="30" rx="12" fill="none" stroke="#14161B" stroke-width="7"/>
+          <rect x="206" y="170" width="44" height="30" rx="12" fill="none" stroke="#14161B" stroke-width="7"/>
+          <path d="M194 182h12" stroke="#14161B" stroke-width="6"/>
+          <path d="M182 222c10 9 26 9 36 0" fill="none" stroke="#14161B" stroke-width="6" stroke-linecap="round"/>
+        </g></g>
+        <g class="sf-arm">
+          <rect x="89" y="72" width="15" height="40" rx="7.5" fill="url(#sfg-shirt)"/>
+          <rect x="84" y="36" width="9" height="24" rx="4.5" fill="#F2C9A0"/>
+          <rect x="84" y="53" width="23" height="22" rx="8" fill="#F2C9A0"/>
+          <path class="sf-knuckle" d="M92 59.5 h11 M92 64.5 h11 M92 69.5 h10"/>
+        </g>
+      </svg>`
+    host.appendChild(el)
+    let gone = false
+    const close = () => {
+      if (gone) return
+      gone = true
+      el.classList.add('is-out')
+      setTimeout(() => el.remove(), 420)
+    }
+    const timer = setTimeout(close, 3600)
+    el.addEventListener('click', () => {
+      clearTimeout(timer)
+      close()
+    })
+  }
+
   // Aviso flotante global
   let toastTimer
   PF.toast = message => {

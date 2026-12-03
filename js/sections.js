@@ -321,6 +321,7 @@
 
     const data = new FormData(form)
     const name = data.get('name').trim()
+    PF.audioUnlock()
     sending = true
     sendBtn.disabled = true
     sendBtn.setAttribute('aria-busy', 'true')
@@ -342,7 +343,8 @@
       form.reset()
       okMsg.textContent = `¡Mensaje enviado! Gracias, ${name}. Te responderé lo antes posible.`
       okMsg.hidden = false
-      PF.toast('Mensaje enviado')
+      PF.playSent()
+      PF.sentFX(form, { text: `Gracias, ${name}. Te responderé lo antes posible.` })
     } else {
       error.textContent = res.error
       error.hidden = false

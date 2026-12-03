@@ -449,6 +449,7 @@
           msg.focus()
           return
         }
+        PF.audioUnlock()
         sending = true
         btn.disabled = true
         btn.classList.add('is-sending')
@@ -464,7 +465,9 @@
         btn.classList.remove('is-sending')
         if (res.ok) {
           form.reset()
-          toast('✓ Mensaje enviado. ¡Gracias!', 2600)
+          toastEl.classList.remove('is-on')
+          PF.playSent()
+          PF.sentFX(el, { theme: 'light', text: `Le llegará a ${P.firstName} en un momento. ¡Gracias!`, announce: true })
         } else {
           toast(res.error, 4500)
         }
