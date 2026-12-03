@@ -1,7 +1,7 @@
 /* =====================================================================
    STACK · LA RED DE APARATOS
    El viaje de una petición por todo lo que sé hacer, en horizontal:
-   clientes (web y Android) → backend (Java, Spring Boot) → IA (Python, FastAPI…).
+   clientes (web y Android) → backend (Java, Spring Boot, PHP) → IA (Python, FastAPI…).
    Cada área del stack (js/data.js) con `device` es un aparato; el backend es el
    centro y un cable lo une con cada uno de los demás.
    ===================================================================== */
@@ -34,8 +34,9 @@
     { from: 'server', to: 'phone', tech: 'Spring Boot', text: 'El backend responde a la app' },
     { at: 'phone', tech: 'Jetpack Compose', text: 'Compose pinta el resultado en la pantalla' },
     { from: 'pc', to: 'server', tech: 'JavaScript', text: 'Mientras, el panel web pide las estadísticas' },
-    { from: 'server', to: 'pc', tech: 'Spring Boot', text: 'El backend devuelve las estadísticas al panel web' },
-    { at: 'pc', tech: 'PHP · HTML · CSS', text: 'PHP monta la página con los datos y HTML y CSS la pintan' }
+    { at: 'server', tech: 'PHP', text: 'PHP, en el servidor, consulta los datos y monta la respuesta' },
+    { from: 'server', to: 'pc', tech: 'PHP', text: 'El servidor devuelve las estadísticas al panel web' },
+    { at: 'pc', tech: 'HTML · CSS · JavaScript', text: 'El navegador las muestra con HTML y CSS, y JavaScript las hace interactivas' }
   ]
 
   // Pausas de cada paso (ms). Con "menos movimiento" no hay viaje animado, así que se espera más

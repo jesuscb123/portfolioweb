@@ -69,8 +69,7 @@ window.PORTFOLIO = {
       items: [
         { name: 'HTML', abbr: 'Ht', hero: true, logo: 'assets/tech/html.svg' },
         { name: 'CSS', abbr: 'Cs', hero: true, logo: 'assets/tech/css.svg' },
-        { name: 'JavaScript', abbr: 'JS', hero: true, logo: 'assets/tech/javascript.svg' },
-        { name: 'PHP', abbr: 'Ph', hero: true, logo: 'assets/tech/php.svg' }
+        { name: 'JavaScript', abbr: 'JS', hero: true, logo: 'assets/tech/javascript.svg' }
       ]
     },
     {
@@ -84,7 +83,8 @@ window.PORTFOLIO = {
       id: 'backend', device: 'server', short: 'API', name: 'Backend', color: '#F6B51E', text: '#14161B',
       items: [
         { name: 'Java', abbr: 'Ja', hero: true, logo: 'assets/tech/java.svg' },
-        { name: 'Spring Boot', abbr: 'SB', hero: true, logo: 'assets/tech/spring-boot.svg' }
+        { name: 'Spring Boot', abbr: 'SB', hero: true, logo: 'assets/tech/spring-boot.svg' },
+        { name: 'PHP', abbr: 'Ph', hero: true, logo: 'assets/tech/php.svg' }
       ]
     },
     {
