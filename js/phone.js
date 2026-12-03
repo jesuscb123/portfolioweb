@@ -79,7 +79,8 @@
      ===================================================================== */
   const [w1, w2, w3] = D.wallpaper || ['#F6B51E', '#E4572E', '#2E86AB']
   // En el widget del escritorio solo caben las tecnologías destacadas (hero: true)
-  const techNames = D.stack.flatMap(l => l.items.filter(it => it.hero).map(it => it.name))
+  const heroTech = PF.heroTech()
+  const techNames = heroTech.map(t => t.name)
 
   screen.style.setProperty('--w1', w1)
   screen.style.setProperty('--w2', w2)
@@ -109,9 +110,7 @@
       </button>
 
       <div class="an-stack-widget" aria-label="Stack: ${esc(techNames.join(', '))}">
-        ${D.stack
-          .flatMap(l => l.items.filter(it => it.hero).map(it => `<span style="--c:${l.color};--t:${l.text}">${esc(it.name)}</span>`))
-          .join('')}
+        ${heroTech.map(t => `<span style="--c:${t.color};--t:${t.text}">${esc(t.name)}</span>`).join('')}
       </div>
 
       <div class="an-spacer"></div>

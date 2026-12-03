@@ -55,6 +55,9 @@ window.PORTFOLIO = {
     }
   ],
 
+  // Burbujas de tecnologías del hero: estas salen primero, en este orden (el resto detrás)
+  heroTechFirst: ['Kotlin', 'Java', 'Spring Boot', 'Jetpack Compose'],
+
   /* Stack como una red de dispositivos conectados: cada área es un aparato con su mini demo.
      device → pc (web), phone (app), server (backend) o robot (IA). Cada uno solo puede salir una vez
      hero: true = aparece en el hero, en el widget del móvil y en "Sobre mí" (no pongas más de 9 o 10) · abbr = 1–2 letras
@@ -135,6 +138,7 @@ window.PORTFOLIO = {
      url        → web en producción (la app se abre como un navegador dentro del móvil)
      embed      → true para cargar la web en vivo dentro del móvil (tu servidor debe permitirlo, ver README)
      screenshot → captura vertical de la web (se usa mientras embed sea false)
+     image      → captura de la web en horizontal (4:3): sale en la tarjeta flotante de Proyectos
      icon       → { text, bg, color, accent } icono de la app (si falta, se genera con colors)
      Para añadir un proyecto nuevo, copia uno de estos bloques y cambia sus datos */
   projects: [
@@ -158,18 +162,40 @@ window.PORTFOLIO = {
       colors: ['#F28705', '#33197D'],
       icon: { text: 'EVA', bg: '#FFFFFF', color: '#33197D', accent: '#F28705' },
       url: 'https://educacionvirtualactiva.com',
+      image: 'assets/apps/eva-cover.jpg',
       embed: false,
       screenshot: 'assets/apps/eva-mobile.jpg',
       screenshotHeader: 'assets/apps/eva-header.jpg',
       demo: 'https://educacionvirtualactiva.com', repo: ''
+    },
+    {
+      id: 'alquifor', name: 'Alquifor Nova', short: 'Alquifor', kind: 'Web en producción', year: '2026',
+      description: 'Web de una empresa de Jerez de la Frontera dedicada a la venta y el alquiler de equipos informáticos, software, componentes y material de oficina.',
+      tags: ['En producción'],
+      colors: ['#131313', '#4A4F5C'],
+      icon: { text: 'AN', bg: '#131313', color: '#FFFFFF', accent: '#9AA3B5' },
+      url: 'https://alquifornova.com',
+      image: 'assets/apps/alquifor-cover.jpg',
+      embed: true,
+      demo: 'https://alquifornova.com', repo: ''
+    },
+    {
+      id: 'infinae', name: 'Infinae Consulting', short: 'Infinae', kind: 'Web en producción', year: '2026',
+      description: 'Web de un call center B2B de Jerez de la Frontera: prospección comercial, recogida de necesidades laborales y enriquecimiento de bases de datos.',
+      tags: ['En producción'],
+      colors: ['#1F3A68', '#3F7CC4'],
+      icon: { text: 'IN', bg: '#1F3A68', color: '#FFFFFF', accent: '#7FB3F0' },
+      url: 'https://infinaeconsulting.com',
+      image: 'assets/apps/infinae-cover.jpg',
+      embed: true,
+      demo: 'https://infinaeconsulting.com', repo: ''
     }
   ],
 
   // Redes de contacto. id disponibles: github, linkedin, x, mail
   socials: [
     { id: 'github', label: 'GitHub', href: 'https://github.com/jesuscb123' },
-    // ⚠️ Cambia por la URL de tu perfil de LinkedIn
-    { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/' }
+    { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/jes%C3%BAs-conde-barba-824bab1b4/' }
   ],
 
   // Fondo de pantalla del móvil (tres colores que se mezclan)

@@ -36,7 +36,7 @@
   }
 
   // Pila de tecnologías destacadas
-  const tech = D.stack.flatMap(l => l.items.filter(it => it.hero).map(it => ({ ...it, color: l.color, text: l.text })))
+  const tech = PF.heroTech()
   $('#hero-tech').innerHTML = tech
     .map(
       (t, i) =>
@@ -221,16 +221,6 @@
         for (let k = 0; k < 6; k++)
           svg += `<rect x="${f(sx + 2.5 + (k % 2) * 5)}" y="${f(sy + 3 + Math.floor(k / 2) * 11)}" width="4" height="8" rx="1" class="o-phone"/>`
       }
-      const top = Math.max(room.y, 0) + 10
-      // Pantalla grande con la gráfica de tráfico en vivo
-      const sw = Math.min(v.w - 50, 130)
-      const sx = v.x + 6
-      let pts = ''
-      for (let k = 0; k <= 12; k++) pts += `${f(sx + 6 + ((sw - 12) * k) / 12)},${f(top + 12 - Math.abs(Math.sin(k * 1.7)) * 6 - (k % 3) * 1.2)} `
-      svg += `<rect x="${f(sx)}" y="${f(top)}" width="${f(sw)}" height="20" rx="3" class="o-tv"/>
-        <polyline points="${pts}" class="o-spark"/>
-        <circle cx="${f(sx + sw - 7)}" cy="${f(top + 6)}" r="2" class="o-led"/>`
-
       // Racks de servidores con LEDs parpadeando
       const rx = v.x + v.w - 20
       const ry = v.y + v.h * 0.14

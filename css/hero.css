@@ -72,8 +72,7 @@
 .o-board { fill: #fff; stroke: rgb(var(--ink-rgb) / .2); }
 .o-kan-line { stroke: rgb(var(--ink-rgb) / .14); }
 .o-kan-title { fill: rgb(var(--ink-rgb) / .45); font: 700 6.5px/1 Inter, sans-serif; letter-spacing: .08em; text-anchor: middle; }
-.o-tv { fill: #2B2D33; }
-.o-spark { stroke: #5BD08A; stroke-width: 1.4; stroke-linejoin: round; fill: none; }
+
 .o-rack { fill: #3A3D45; stroke: rgb(var(--ink-rgb) / .4); }
 .o-led { fill: #5BD08A; animation: o-blink 1.4s steps(1) infinite; }
 .o-led.is-amber { fill: #F6B51E; }

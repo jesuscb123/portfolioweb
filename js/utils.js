@@ -85,6 +85,18 @@
     })
   }
 
+  /* Tecnologías destacadas (hero: true) con el color de su área. Las de D.heroTechFirst van
+     delante, en ese orden; el resto mantiene el orden del stack. Lo usan el hero y el móvil */
+  PF.heroTech = () => {
+    const first = D.heroTechFirst || []
+    const rank = t => (first.includes(t.name) ? first.indexOf(t.name) : first.length)
+    return D.stack
+      .flatMap(l => l.items.filter(it => it.hero).map(it => ({ ...it, color: l.color, text: l.text })))
+      .map((t, i) => ({ t, i }))
+      .sort((a, b) => rank(a.t) - rank(b.t) || a.i - b.i)
+      .map(o => o.t)
+  }
+
   // Portada de un proyecto: la imagen si existe, o una generada con sus colores
   PF.cover = (p, extra = '') =>
     p.image

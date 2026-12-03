@@ -37,7 +37,6 @@
 [data-theme='dark'] .o-keys,
 [data-theme='dark'] .o-laptop { fill: #4A505A; }
 [data-theme='dark'] .o-screen:not(.is-ok):not(.is-ko),
-[data-theme='dark'] .o-tv,
 [data-theme='dark'] .o-phone { fill: #0B0C0F; }
 [data-theme='dark'] .o-pot { fill: #3A342C; stroke: rgba(255, 255, 255, .08); }
 [data-theme='dark'] .o-post { fill: #6B717B; }
