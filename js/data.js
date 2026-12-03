@@ -25,8 +25,8 @@ window.PORTFOLIO = {
   },
 
   // Segunda línea del titular (en color). No se parten en líneas: si alguna es más larga que
-  // "Inteligencia artificial.", baja el `cqi` del font-size de .hero-title (css/hero.css)
-  phrases: ['Construyo APIs.', 'Desarrollo apps.', 'Lanzo productos.', 'Inteligencia artificial.'],
+  // "Estudiando IA y big data.", baja el `cqi` del font-size de .hero-title (css/hero.css)
+  phrases: ['Construyo APIs.', 'Desarrollo apps.', 'Lanzo productos.', 'Estudiando IA y big data.'],
 
   // El ticker "LIVE" del hero
   tickerPrefix: 'Ahora mismo',

@@ -310,8 +310,8 @@
   font-weight: 650;
   font-size: clamp(2.6rem, 1rem + 4.6vw, 4.9rem);
   /* Las frases que rotan no se parten: en pantallas estrechas el título se ajusta al ancho
-     para que la más larga ("Inteligencia artificial.", ~8.2em) quepa entera */
-  font-size: min(clamp(2.6rem, 1rem + 4.6vw, 4.9rem), 11.5cqi);
+     para que la más larga ("Estudiando IA y big data.", ~10.3em) quepa entera */
+  font-size: min(clamp(2.6rem, 1rem + 4.6vw, 4.9rem), 9.2cqi);
   line-height: .98;
   letter-spacing: -.05em;
 }
